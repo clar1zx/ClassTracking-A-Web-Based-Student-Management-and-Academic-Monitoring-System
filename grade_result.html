@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Grade Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='grade_result.css') }}">
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="navbar">
+      <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+      <div class="nav-buttons">
+        <a href="{{ url_for('home_student') }}"><button class="button home">Home</button></a>
+        <a href="{{ url_for('attendance') }}"><button class="button attendance">Attendance Record</button></a>
+        <a href="{{ url_for('grade') }}"><button class="button grade active">Grade Result</button></a>
+        <a href="{{ url_for('assessment') }}"><button class="button quiz">Assessment</button></a>
+        <form action="{{ url_for('logout') }}" method="post">
+          <button type="submit" class="button logout">Log Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="content">
+      
+      <h1>Student Grade Summary</h1>
+
+      <div class="student-info">
+        <p><strong>Name:</strong> {{ student_name }}</p>
+        <p><strong>Student ID:</strong> {{ student_id }}</p>
+        <p><strong>Course:</strong> {{ course }}</p>
+        <p><strong>Year & Section:</strong> {{ year_section }}</p>
+      </div>
+
+        <h2>Published Assessments</h2>
+      <table class="grade-table">
+        <thead>
+          <tr>
+            <th>ASSESSMENT</th>
+            <th>SUBJECT</th>
+            <th>TYPE</th>
+            <th>AVAILABLE UNTIL</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if published_assessments %}
+            {% for assessment in published_assessments %}
+              <tr>
+                <td>{{ assessment.title }}</td>
+                <td>{{ assessment.subject }}</td>
+                <td>{{ assessment.type }}</td>
+                <td>{{ assessment.available_until }}</td>
+                <td>{{ assessment.status }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5">No published assessments.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+
+
+      <table class="grade-table">
+        <thead>
+          <tr>
+            <th>ASSESSMENT</th>
+            <th>SCORE</th>
+            <th>TOTAL SCORE</th>
+            <th>EQUIVALENT GRADE</th>
+            <th>REMARKS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <h2>Closed Assessments</h2>
+          {% if quiz_scores %}
+            {% for quiz in quiz_scores %}
+              <tr>
+                <td>{{ quiz.title }}</td>
+                <td>{{ quiz.score }}</td>
+                <td>{{ quiz.total }}</td>
+                <td>{{ quiz.final_grade }}</td>
+                <td>{{ quiz.status }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5">No Assessment available.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+          <h2>Unsubmitted Assessments</h2>
+    <table class="grade-table">
+      <thead>
+        <tr>
+          <th>ASSESSMENT</th>
+          <th>SUBJECT</th>
+          <th>TYPE</th>
+          <th>AVAILABLE UNTIL</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if unsubmitted_quizzes %}
+          {% for quiz in unsubmitted_quizzes %}
+            <tr>
+              <td>{{ quiz.title }}</td>
+              <td>{{ quiz.subject }}</td>
+              <td>{{ quiz.type }}</td>
+              <td>{{ quiz.available_until }}</td>
+              <td>{{ quiz.status }}</td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5">No unsubmitted assessments.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+
+
+      <div class="summary-section">
+        <div class="gpa-box">
+          <h2>GPA</h2>
+          <div class="gpa">{{ gpa }}</div>
+        </div>
+        <div class="remarks-box">
+          <h2>Remarks</h2>
+          <p>{{ remarks }}</p>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <div class="gpa-box">
+          <h2>Class Standing Grades</h2>
+          <p>Prelim: {{ prelim }}</p>
+          <p>Midterm: {{ midterm }}</p>
+          <p>Final: {{ final }}</p>
+        </div>
+        <div class="remarks-box">
+          <h2>Overall Status</h2>
+          <p class="{{ overall_status|lower }}">{{ overall_status }}</p>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="action-btn print-btn" onclick="window.print()">Print</button>
+        <a href="{{ url_for('export_grades') }}">
+          <button class="action-btn download-btn">Download CSV</button>
+        </a>
+        <!-- Optionally, hook download to generate CSV/PDF -->
+        <!-- <button class="action-btn download-btn">Download</button> -->
+         
+      </div>
+    </div>
+  </div>
+</body>
+</html>

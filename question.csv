@@ -1,0 +1,5 @@
+question,choice1,choice2,choice3,choice4,correct_answer
+What color is an apple?,Yellow,Yellow,Red,Red,3
+What color is an apple?,Blue,White,Red,Red,3
+What color is an apple?,Yellow,Yellow,Red,White,2
+What color is an apple?,Blue,Yellow,Red,Orange,4

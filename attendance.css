@@ -1,0 +1,633 @@
+body {
+  background-color: #61a8de;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.main-wrapper {
+  background-color: #ffffff;
+  max-width: 1200px;
+  margin: 30px auto;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #61a8de;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.logo {
+  height: 60px;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 15px;
+}
+
+.nav-buttons a {
+  text-decoration: none;
+}
+
+.nav-buttons button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 20px;
+  background-color: #d6e9f9;
+  cursor: pointer;
+  font-weight: bold;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.nav-buttons button:hover {
+  background-color: #b3d1f0;
+}
+
+.nav-buttons button.active {
+  background-color: #3a80d2;
+  color: white;
+}
+
+.content {
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+}
+
+h1 {
+  color: #333;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 10px;
+  margin-top: 0;
+}
+
+/* Month navigation styling */
+.month-navigation {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+.month-navigation h2 {
+  color: #4a90e2;
+  margin: 0;
+  font-size: 22px;
+}
+
+.month-navigation-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 15px 0;
+}
+
+.nav-btn {
+  padding: 8px 15px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+  background-color: #3a80d2;
+}
+
+.prev-btn::before {
+  content: "←";
+  margin-right: 8px;
+}
+
+.next-btn::after {
+  content: "→";
+  margin-left: 8px;
+}
+
+.student-info {
+  margin-bottom: 20px;
+  background-color: #f0f8ff;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 4px solid #4a90e2;
+}
+
+.student-info p {
+  margin: 5px 0;
+  font-size: 16px;
+}
+
+.table-container {
+  overflow-x: auto;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  text-align: center;
+  padding: 10px;
+  min-width: 80px;
+}
+
+thead {
+  background-color: #4a90e2;
+  color: white;
+}
+
+th {
+  font-weight: bold;
+}
+
+tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+tr:hover {
+  background-color: #e6f2ff;
+}
+
+/* Editable cells styling */
+.editable {
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.editable:hover {
+  box-shadow: inset 0 0 0 2px #4a90e2;
+}
+
+.editable.selected {
+  box-shadow: inset 0 0 0 3px #4a90e2;
+  position: relative;
+}
+
+.editable.selected::after {
+  content: "✏️";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 12px;
+}
+
+/* Attendance status styling */
+.present {
+  background-color: rgba(40, 167, 69, 0.2);
+  color: #28a745;
+  font-weight: bold;
+}
+
+.absent {
+  background-color: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+  font-weight: bold;
+}
+
+.late {
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #ff8c00;
+  font-weight: bold;
+}
+
+.weekend {
+  background-color: #eee;
+  font-style: italic;
+  color: #666;
+}
+
+.holiday {
+  background-color: rgba(13, 110, 253, 0.2);
+  color: #0d6efd;
+  font-weight: bold;
+}
+
+/* Edit controls */
+.edit-controls {
+  background-color: #f0f8ff;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.status-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.status-options span {
+  font-weight: bold;
+  color: #555;
+}
+
+.status-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.present-btn {
+  background-color: rgba(40, 167, 69, 0.2);
+  color: #28a745;
+  border: 1px solid #28a745;
+}
+
+.absent-btn {
+  background-color: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+  border: 1px solid #dc3545;
+}
+
+.late-btn {
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #ff8c00;
+  border: 1px solid #ff8c00;
+}
+
+.holiday-btn {
+  background-color: rgba(13, 110, 253, 0.2);
+  color: #0d6efd;
+  border: 1px solid #0d6efd;
+}
+
+.status-btn:hover {
+  opacity: 0.8;
+}
+
+.attendance-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.summary-box {
+  background-color: #f0f8ff;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  min-width: 120px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  flex: 1;
+}
+
+.summary-label {
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.summary-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #4a90e2;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.save-btn {
+  background-color: #4a90e2;
+  color: white;
+}
+
+.print-btn {
+  background-color: #6c757d;
+  color: white;
+}
+
+.download-btn {
+  background-color: #28a745;
+  color: white;
+}
+
+.actions button:hover {
+  opacity: 0.9;
+}
+
+@media screen and (max-width: 768px) {
+  .nav-buttons {
+    flex-wrap: wrap;
+  }
+  
+  .nav-buttons button {
+    margin: 3px;
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+  
+  .summary-box {
+    min-width: 100px;
+  }
+  
+  .attendance-summary {
+    gap: 10px;
+  }
+  
+  .month-navigation-buttons {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .nav-btn {
+    width: 100%;
+    max-width: 200px;
+  }
+  
+  .status-options {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .status-options span {
+    margin-bottom: 5px;
+  }
+  
+  .status-btn {
+    width: 100%;
+  }
+}
+
+/* Enhanced Form Styling for Record and View Attendance */
+.recording-section,
+.view-options {
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-left: 4px solid #4a90e2;
+}
+
+.recording-section h2,
+.view-options h2 {
+  color: #2c6bb0;
+  margin-top: 0;
+  font-size: 22px;
+  border-bottom: 1px solid #e1e1e1;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+/* Form Input Groups */
+.input-group {
+  margin-bottom: 18px;
+  position: relative;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #444;
+  font-size: 15px;
+}
+
+/* Date and Time inputs styling - Modified */
+.date-time-group {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.date-time-group .input-group {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.date-time-group .input-group input {
+  width: 100% !important;
+}
+
+/* Standard Form Controls */
+.input-group input[type="text"],
+.input-group input[type="date"],
+.input-group input[type="time"],
+.input-group select {
+  width: 50%;
+  padding: 12px 15px;
+  border: 1px solid #d1d9e6;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #333;
+  transition: all 0.3s ease;
+  background-color: #fff;
+}
+
+.input-group input[type="text"]:focus,
+.input-group input[type="date"]:focus,
+.input-group input[type="time"]:focus,
+.input-group select:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+  outline: none;
+  width: 50% !important;
+}
+
+/* Select2 Searchable Dropdown Customization */
+.select2-container {
+  width: 50% !important;
+}
+
+.select2-container .select2-selection--single {
+  height: 45px !important;
+  border: 1px solid #d1d9e6 !important;
+  border-radius: 8px !important;
+  padding: 8px 15px !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  line-height: 28px !important;
+  color: #333 !important;
+  font-size: 15px !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 43px !important;
+  right: 10px !important;
+}
+
+.select2-dropdown {
+  border: 1px solid #d1d9e6 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+}
+
+.select2-search--dropdown .select2-search__field {
+  padding: 10px !important;
+  border-radius: 6px !important;
+  border: 1px solid #d1d9e6 !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+  background-color: #4a90e2 !important;
+}
+
+.select2-results__option {
+  padding: 10px 15px !important;
+}
+
+/* Action Buttons */
+.action-btn {
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-block;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  margin-top: 10px;
+}
+
+.action-btn:hover {
+  background-color: #3a80d2;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.action-btn:active {
+  transform: translateY(0);
+}
+
+/* Export Buttons */
+.export-options {
+  margin-top: 30px;
+  text-align: right;
+}
+
+.export-btn {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-left: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+#export-csv {
+  background-color: #28a745;
+}
+
+#export-pdf {
+  background-color: #dc3545;
+}
+
+.export-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* View type toggle responsiveness */
+#view-type {
+  margin-bottom: 15px;
+}
+
+/* Alert Messages */
+.alert {
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+}
+
+.success {
+  background-color: rgba(40, 167, 69, 0.9);
+}
+
+.error {
+  background-color: rgba(220, 53, 69, 0.9);
+}
+
+.warning {
+  background-color: rgba(255, 193, 7, 0.9);
+}
+
+/* Mobile Responsiveness */
+@media screen and (max-width: 768px) {
+  .recording-section,
+  .view-options {
+    padding: 15px;
+  }
+  
+  .input-group input[type="text"],
+  .input-group input[type="date"],
+  .input-group input[type="time"],
+  .input-group select,
+  .select2-container {
+    width: 100% !important;
+  }
+  
+  .action-btn,
+  .export-btn {
+    width: 100%;
+    margin: 5px 0;
+  }
+  
+  .export-options {
+    text-align: center;
+  }
+  
+  .export-btn {
+    margin-left: 0;
+    margin-bottom: 10px;
+  }
+  
+  .date-time-group {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .date-time-group .input-group input {
+    width: 100% !important;
+  }
+}

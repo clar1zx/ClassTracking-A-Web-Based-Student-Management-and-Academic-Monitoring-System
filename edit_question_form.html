@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Question</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='edit_question_form.css') }}">
+</head>
+<body>
+    <h2>Edit Question</h2>
+    <form method="post">
+        <label>Question:</label>
+        <input type="text" name="question_text" value="{{ question[0] }}" required><br>
+
+        <label>Choice A:</label>
+        <input type="text" name="choice1" value="{{ question[1] }}" required><br>
+
+        <label>Choice B:</label>
+        <input type="text" name="choice2" value="{{ question[2] }}" required><br>
+
+        <label>Choice C:</label>
+        <input type="text" name="choice3" value="{{ question[3] }}" required><br>
+
+        <label>Choice D:</label>
+        <input type="text" name="choice4" value="{{ question[4] }}" required><br>
+
+        <label>Correct Answer:</label>
+        <select name="correct_choice" required>
+            <option value="1" {% if question[6] == 1 %}selected{% endif %}>Letter A</option>
+            <option value="2" {% if question[6] == 2 %}selected{% endif %}>Letter B</option>
+            <option value="3" {% if question[6] == 3 %}selected{% endif %}>Letter C</option>
+            <option value="4" {% if question[6] == 4 %}selected{% endif %}>Letter D</option>
+        </select><br><br>
+
+        <button type="submit">Update Question</button>
+        <a href="{{ url_for('edit_question_bank') }}">Cancel</a>
+    </form>
+</body>
+</html>

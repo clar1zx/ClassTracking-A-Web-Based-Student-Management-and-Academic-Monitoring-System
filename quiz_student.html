@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Quiz Score</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+        <div class="navbar">
+        <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+        <div class="nav-buttons">
+
+        <!--Buttons for Navigation-->
+        <a href="{{ url_for('home_student') }}">
+        <button  class="button home">Home</button>
+        </a>
+    
+        <a href="{{ url_for('attendance') }}">
+          <button class="button attendance">Attendance Record</button>
+        </a>
+    
+        <a href="{{ url_for('quiz') }}">
+          <button class="button quiz active">Quiz Score</button>
+        </a>
+    
+        <a href="{{ url_for('exam') }}">
+          <button class="button exam">Exam Score</button>
+        </a>
+        
+        <a href="{{ url_for('grade') }}">
+          <button class="button quiz">Grade Result</button>
+        </a>
+    
+        <a href="{{ url_for('assessment') }}">
+          <button class="button quiz">Assessment</button>
+        </a>
+        
+        <form action="{{ url_for('logout') }}" method="post">
+            <button class="button logout">Log Out</button>
+        </form>
+          
+        </div>
+        </div>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                <h2 class="section-title">Quiz Scores</h2>
+                
+                <div class="student-info">
+                    <p><strong>Student Name:</strong>  </p>
+                    <p><strong>ID Number:</strong></p>
+                    <p><strong>Year & Section:</strong></p>
+                </div>
+                
+                <table class="quiz-scores">
+                    <thead>
+                        <tr>
+                            <th>Quiz Number</th>
+                            <th>Date</th>
+                            <th>Topic</th>
+                            <th>Score</th>
+                            <th>Total Items</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Quiz 1</td>
+                            <td>{{ date }}</td>
+                            <td>Basic Algebra</td>
+                            <td>18</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td>Quiz 2</td>
+                            <td>{{ date }}</td>
+                            <td>Linear Equations</td>
+                            <td>15</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td>Quiz 3</td>
+                            <td>{{ date }}</td>
+                            <td>Inequalities</td>
+                            <td>17</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td>Quiz 4</td>
+                            <td>{{ date }}</td>
+                            <td>Quadratic Equations</td>
+                            <td>12</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td>Quiz 5</td>
+                            <td>{{ date }}</td>
+                            <td>Functions</td>
+                            <td>19</td>
+                            <td>20</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><strong>Overall Average</strong></td>
+                            <td><strong>16.2</strong></td>
+                            <td><strong>20</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

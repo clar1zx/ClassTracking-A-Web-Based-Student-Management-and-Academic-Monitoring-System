@@ -1,0 +1,275 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #7ab5e6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 20px auto;
+    background-color: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+
+
+/* Updated navigation styling to match Image 2 */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #61a8de;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .logo {
+    height: 60px;
+  }
+  
+  .nav-buttons {
+    display: flex;
+    gap: 15px;
+  }
+  
+  .nav-buttons a {
+    text-decoration: none;
+  }
+  
+  .nav-buttons button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 20px;
+    background-color: #d6e9f9;
+    cursor: pointer;
+    font-weight: bold;
+    color: #333;
+    transition: all 0.3s ease;
+  }
+  
+  .nav-buttons button:hover {
+    background-color: #b3d1f0;
+  }
+  
+  .nav-buttons button.active {
+    background-color: #3a80d2;
+    color: white;
+  }
+
+
+
+.content {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+}
+
+h1 {
+    color: #333;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+
+h2 {
+    color: #4a90e2;
+    margin-top: 0;
+}
+
+.student-info {
+    margin-bottom: 20px;
+    background-color: #f0f8ff;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #4a90e2;
+}
+
+.student-info p {
+    margin: 5px 0;
+    font-size: 16px;
+}
+
+.assessment-tabs {
+    display: flex;
+    border-bottom: 2px solid #4a90e2;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #666;
+    position: relative;
+    transition: all 0.3s;
+}
+
+.tab-btn:hover {
+    background-color: #f0f0f0;
+}
+
+.tab-btn.active {
+    color: #4a90e2;
+    font-weight: bold;
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #4a90e2;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.assessment-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.assessment-table th, .assessment-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+.assessment-table th {
+    background-color: #4a90e2;
+    color: white;
+    font-weight: bold;
+}
+
+.assessment-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+.assessment-table tr:hover {
+    background-color: #e6f2ff;
+}
+
+.status {
+    color: #f0ad4e;
+    font-weight: bold;
+}
+
+.start-btn, .review-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    text-align: center;
+}
+
+.start-btn {
+    background-color: #5cb85c;
+    color: white;
+}
+
+.review-btn {
+    background-color: #5bc0de;
+    color: white;
+}
+
+.start-btn:hover, .review-btn:hover {
+    opacity: 0.9;
+}
+
+@media screen and (max-width: 768px) {
+    .nav-buttons {
+        flex-wrap: wrap;
+    }
+    
+    .nav-btn {
+        margin: 3px;
+    }
+    
+    .assessment-table {
+        font-size: 14px;
+    }
+    
+    .assessment-table th, .assessment-table td {
+        padding: 8px;
+    }
+    
+    .tab-btn {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+}
+
+
+/* Flash Messages */
+.flash-messages {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.flash-message {
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 16px;
+    color: white;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    animation: fadeOut 3s forwards;
+}
+
+.flash-message.success {
+    background-color: #28a745; /* Green */
+}
+
+.flash-message.info {
+    background-color: #17a2b8; /* Blue */
+}
+
+.flash-message.warning {
+    background-color: #ffc107; /* Yellow */
+}
+
+.flash-message.danger {
+    background-color: #dc3545; /* Red */
+}
+
+@keyframes fadeOut {
+    100% {
+        opacity: 0;
+    }
+}
+
+
+
+.back-button {
+    padding: 0.6rem 1.2rem;
+    font-size: 16px;
+    background-color: #6c757d; /* subtle gray-blue */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    float: right;
+}
+
+.back-button:hover {
+    background-color: #5a6268;
+}

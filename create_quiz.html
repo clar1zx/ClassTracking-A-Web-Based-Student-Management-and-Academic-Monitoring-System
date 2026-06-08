@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ assessment_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='create_quiz.css') }}">
+    <script>
+        function editQuestion(button) {
+            const questionId = button.getAttribute('data-question-id');
+            const questionText = button.getAttribute('data-question');
+            const questionType = button.getAttribute('data-type');
+            const choice1 = button.getAttribute('data-choice1');
+            const choice2 = button.getAttribute('data-choice2');
+            const choice3 = button.getAttribute('data-choice3');
+            const choice4 = button.getAttribute('data-choice4');
+            const correctAnswer = button.getAttribute('data-correct-answer');
+
+            // Populate the edit form with the data
+            document.getElementById('question_id').value = questionId;
+            document.getElementById('question_text').value = questionText;
+            document.getElementById('question_type').value = questionType;
+            document.getElementById('choice1').value = choice1;
+            document.getElementById('choice2').value = choice2;
+            document.getElementById('choice3').value = choice3;
+            document.getElementById('choice4').value = choice4;
+            document.getElementById('correct_answer').value = correctAnswer;
+
+            
+            // Show the edit form
+            document.getElementById('edit-question-form').style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const typeSelects = document.querySelectorAll('select[name="question_type[]"]');
+            typeSelects.forEach(function (select) {
+                select.addEventListener('change', function () {
+                    const container = select.closest('#add-question-container');
+                    const isMCQ = select.value === 'mcq';  // Check if the selected type is MCQ
+                    const inputs = container.querySelectorAll('.choices-container input');
+                    const correctAnswerSelect = container.querySelector('select[name="correct_answer[]"]');
+
+                    // Show/hide choices based on the question type (MCQ or Short Answer)
+                    inputs.forEach(input => {
+                        input.required = isMCQ;  // Make choices required only for MCQ
+                        input.disabled = !isMCQ;  // Disable choices for short answer questions
+                        input.parentElement.style.display = isMCQ ? 'block' : 'none';  // Toggle display of choices
+                    });
+
+                    // Handle the correct answer dropdown behavior
+                    if (correctAnswerSelect) {
+                        correctAnswerSelect.disabled = false;  // Ensure the dropdown is enabled
+                        if (select.value === 'short') {
+                            // If Short Answer, disable choice options in the dropdown
+                            correctAnswerSelect.querySelector('option[value="choice1"]').disabled = true;
+                            correctAnswerSelect.querySelector('option[value="choice2"]').disabled = true;
+                            correctAnswerSelect.querySelector('option[value="choice3"]').disabled = true;
+                            correctAnswerSelect.querySelector('option[value="choice4"]').disabled = true;
+                            correctAnswerSelect.querySelector('option[value="short"]').disabled = false;  // Enable the "Short Answer" option
+                        } else {
+                            // If MCQ, enable all choice options and disable "Short Answer" option
+                            correctAnswerSelect.querySelector('option[value="choice1"]').disabled = false;
+                            correctAnswerSelect.querySelector('option[value="choice2"]').disabled = false;
+                            correctAnswerSelect.querySelector('option[value="choice3"]').disabled = false;
+                            correctAnswerSelect.querySelector('option[value="choice4"]').disabled = false;
+                            correctAnswerSelect.querySelector('option[value="short"]').disabled = true;  // Disable "Short Answer" option
+                        }
+                    }
+                });
+            });
+
+            // Ensure the form reflects the correct choices behavior on initial load (in case there are pre-filled values)
+            const initialSelect = document.querySelector('select[name="question_type[]"]');
+            if (initialSelect) {
+                initialSelect.dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div style="margin-bottom: 15px;">
+            <a href="{{ url_for('admin_assessment') }}" class="btn" style="text-decoration: none; padding: 8px 12px; background-color: #007BFF; color: white; border-radius: 4px;">← Back to Assessments</a>
+        </div>
+        <h2>{{ assessment_title }}</h2>
+
+        <div class="add-question-section">
+            <h4>Add New Question</h4>
+            <form method="POST" action="{{ url_for('create_quiz', assessment_id=assessment_id) }}">
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="assessment_id" value="{{ assessment_id }}">
+                <div id="add-question-container">
+                    <div class="form-group">
+                        <label for="question_text">Question Text:</label>
+                        <input type="text" name="question_text[]" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="question_type">Type:</label>
+                        <select name="question_type[]" class="form-control" required>
+                            <option value="mcq">Multiple Choice</option>
+                            <option value="short">Short Answer</option>
+                        </select>
+                    </div>
+
+                    <div id="choices-container" class="choices-container">
+                        <label for="choice1">Choice 1:</label>
+                        <input type="text" name="choice1[]" class="form-control" required>
+
+                        <label for="choice2">Choice 2:</label>
+                        <input type="text" name="choice2[]" class="form-control" required>
+
+                        <label for="choice3">Choice 3:</label>
+                        <input type="text" name="choice3[]" class="form-control" required>
+
+                        <label for="choice4">Choice 4:</label>
+                        <input type="text" name="choice4[]" class="form-control" required>
+                    </div>
+
+                    <!-- Modify the "Correct Answer" input to a dropdown that includes Short Answer option -->
+                    <div class="form-group">
+                        <label for="correct_answer">Correct Answer:</label>
+                        <select name="correct_answer[]" class="form-control" required>
+                            <option value="">Select Correct Answer</option>
+                            <option value="choice1">Choice 1</option>
+                            <option value="choice2">Choice 2</option>
+                            <option value="choice3">Choice 3</option>
+                            <option value="choice4">Choice 4</option>
+                            <option value="short">Short Answer</option> <!-- Added Short Answer option -->
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn add-question-btn">Add Question</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Edit Question Form (hidden by default) -->
+        <div id="edit-question-form" class="edit-question-form">
+            <h3>Edit Question</h3>
+            <form method="POST" action="{{ url_for('create_quiz', assessment_id=assessment_id) }}">
+                <input type="hidden" name="action" value="edit">
+                <input type="hidden" id="question_id" name="question_id">
+                <input type="hidden" name="assessment_id" value="{{ assessment_id }}">
+
+                <div class="form-group">
+                    <label for="question_text">Question Text:</label>
+                    <input type="text" id="question_text" name="question_text" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="question_type">Type:</label>
+                    <select id="question_type" name="question_type" class="form-control" required>
+                        <option value="mcq">Multiple Choice</option>
+                        <option value="short">Short Answer</option>
+                    </select>
+                </div>
+
+                <div id="choices-container" class="choices-container">
+                    <label for="choice1">Choice 1:</label>
+                    <input type="text" id="choice1" name="choice1" class="form-control">
+
+                    <label for="choice2">Choice 2:</label>
+                    <input type="text" id="choice2" name="choice2" class="form-control">
+
+                    <label for="choice3">Choice 3:</label>
+                    <input type="text" id="choice3" name="choice3" class="form-control">
+
+                    <label for="choice4">Choice 4:</label>
+                    <input type="text" id="choice4" name="choice4" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="correct_answer">Correct Answer:</label>
+                    <select id="correct_answer" name="correct_answer" class="form-control" required>
+                        <option value="">Select Correct Answer</option>
+                        <option value="choice1">Choice 1</option>
+                        <option value="choice2">Choice 2</option>
+                        <option value="choice3">Choice 3</option>
+                        <option value="choice4">Choice 4</option>
+                        <option value="short">Short Answer</option> <!-- Added Short Answer option -->
+                    </select>
+                </div>
+
+                <button type="submit" class="btn save-changes-btn">Save Changes</button>
+            </form>
+        </div>
+
+        <div class="created-questions-section">
+            <h4>Created Questions</h4>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Question</th>
+                        <th>Type</th>
+                        <th>Choices</th>
+                        <th>Correct Answer</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for question in questions %}
+                        <tr>
+                            <td>{{ question.question }}</td>
+                            <td>
+                                {% if question.type == 'mcq' %}
+                                    Multiple Choice
+                                {% else %}
+                                    Short Answer
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if question.type == 'mcq' %}
+                                    {{ question.choice1 }} | {{ question.choice2 }} | {{ question.choice3 }} | {{ question.choice4 }}
+                                {% else %}
+                                    Short Answer (No choices)
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if question.type == 'mcq' %}
+                                    {{ question.correct_answer }} <!-- Displays the selected correct choice -->
+                                {% else %}
+                                    Short Answer (No correct answer selection) <!-- Display message for short answer -->
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn edit-btn"
+                                        data-question-id="{{ question.question_id }}"
+                                        data-question="{{ question.question | replace("'", '\\\'') }}"
+                                        data-type="{{ question.type }}"
+                                        data-choice1="{{ question.choice1 | replace("'", '\\\'') }}"
+                                        data-choice2="{{ question.choice2 | replace("'", '\\\'') }}"
+                                        data-choice3="{{ question.choice3 | replace("'", '\\\'') }}"
+                                        data-choice4="{{ question.choice4 | replace("'", '\\\'') }}"
+                                        data-correct-answer="{{ question.correct_answer | replace("'", '\\\'') }}"
+                                        onclick="editQuestion(this)">Edit</button>
+                                
+                                <form method="POST" action="{{ url_for('create_quiz', assessment_id=assessment_id) }}" style="display:inline;">
+                                    <input type="hidden" name="action" value="remove">
+                                    <input type="hidden" name="question_id" value="{{ question.question_id }}">
+                                    <input type="hidden" name="assessment_id" value="{{ assessment_id }}">
+                                    <button type="submit" class="btn remove-btn">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

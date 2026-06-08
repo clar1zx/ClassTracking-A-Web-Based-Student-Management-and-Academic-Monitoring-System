@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Answers</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='view_submissions.css') }}" />
+</head>
+<body>
+    <div class="main-wrapper"> <br>
+    <div style="margin-bottom: 15px;">
+        <a href="{{ url_for('view_submissions', assessment_id=assessment_id) }}" class="btn back-button">← Back to Submissions</a>
+    </div>
+
+        <div class="header">
+            <h1>View Answers for Assessment {{ assessment_name }} - Student {{ student_no }}</h1>
+        </div>
+
+        {% if answers %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Question</th>
+                        <th>Choices</th>
+                        <th>Answer Given</th>
+                        <th>Manual Check</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for answer in answers %}
+                        <tr>
+                            <td>{{ answer.question }}</td>
+                            <td>
+                                {% if answer.type == 'mcq' %}
+                                    <ul>
+                                        <li>{{ answer.choices.choice1 }}</li>
+                                        <li>{{ answer.choices.choice2 }}</li>
+                                        <li>{{ answer.choices.choice3 }}</li>
+                                        <li>{{ answer.choices.choice4 }}</li>
+                                    </ul>
+                                {% else %}
+                                    Not a Multiple Choice Question
+                                {% endif %}
+                            </td>
+                            <td>{{ answer.answer }}</td>
+                            <td>
+                                {% if answer.type == 'short' %}
+                                    <form method="POST">
+                                        <input type="hidden" name="question_id" value="{{ answer.question_id }}">
+                                        <button type="submit" name="result" value="correct" {% if answer.manual_status == 'correct' %}disabled{% endif %}>Correct</button>
+                                        <button type="submit" name="result" value="wrong" {% if answer.manual_status == 'wrong' %}disabled{% endif %}>Wrong</button>
+                                    </form>
+                                {% else %}
+                                    Not a short answer
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No answers found for this student in this assessment.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

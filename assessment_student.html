@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='assessment.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div class="navbar">
+                <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+                <div class="nav-buttons">
+                    <a href="{{ url_for('home_student') }}"><button class="button home">Home</button></a>
+                    <a href="{{ url_for('attendance') }}"><button class="button attendance">Attendance Record</button></a>
+                    <a href="{{ url_for('grade') }}"><button class="button quiz">Grade Result</button></a>
+                    <a href="{{ url_for('assessment') }}"><button class="button quiz active">Assessment</button></a>
+                    <form action="{{ url_for('logout') }}" method="post">
+                        <button type="submit" class="button logout">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <h1>Assessment Portal</h1>
+
+            <div class="student-info">
+                <p><strong>Student Name:</strong> {% if student %}{{ student.Name }} {{ student.LastName }}{% endif %}</p>
+                <p><strong>ID Number:</strong> {% if student %}{{ student.student_no }}{% endif %}</p>
+                <p><strong>Year & Section:</strong> {% if student %}{{ student.yr_lvl }}, {{ student.Section }}{% endif %}</p>
+            </div>
+
+            <div class="assessment-tabs">
+                <button class="tab-btn active" data-tab="upcoming">Upcoming</button>
+                <button class="tab-btn" data-tab="available">Available Now</button>
+                <button class="tab-btn" data-tab="completed">Completed</button>
+            </div>
+
+            <!-- Upcoming Assessments -->
+            <div class="tab-content active" id="upcoming-tab">
+                <h2>Upcoming Assessments</h2>
+                {% if upcoming_assessments %}
+                <table class="assessment-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assessment in upcoming_assessments %}
+                        <tr>
+                            <td>{{ assessment['title'] }}</td> <!-- Corrected field for title -->
+                            <td>{{ assessment['subject'] }}</td>
+                            <td>{{ assessment['type'] }}</td>
+                            <td class="status">Upcoming</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-assessments">No upcoming assessments.</p>
+                {% endif %}
+            </div>
+
+            <!-- Available Assessments -->
+            <div class="tab-content" id="available-tab">
+                <h2>Available Assessments</h2>
+                {% if available_assessments %}
+                <table class="assessment-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Available Until</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assessment in available_assessments %}
+                        <tr>
+                            <td>{{ assessment['title'] }}</td> <!-- Corrected field for title -->
+                            <td>{{ assessment['subject'] }}</td>
+                            <td>{{ assessment['type'] }}</td>
+                            <td>{{ assessment['available_until'] }}</td>
+                            <td><a href="{{ url_for('take_quiz', assessment_id=assessment['id']) }}" class="take-quiz-button">Start Assessment</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-assessments">No available assessments.</p>
+                {% endif %}
+            </div>
+
+            <!-- Completed Assessments -->
+            <div class="tab-content" id="completed-tab">
+                <h2>Completed Assessments</h2>
+                {% if completed_assessments %}
+                <table class="assessment-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Completion Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assessment in completed_assessments %}
+                        <tr>
+                            <td>{{ assessment['title'] }}</td>
+                            <td>{{ assessment['subject'] }}</td>
+                            <td>{{ assessment['type'] }}</td>
+                            <!-- Formatting the 'submitted_at' or 'completed_at' to include date and time -->
+                            <td>{{ assessment['submitted_at'][:19] }}</td> <!-- Get the first 19 characters (YYYY-MM-DD HH:MM:SS) -->
+                            <td>
+                                <form action="{{ url_for('review_assessment', assessment_id=assessment['id']) }}" method="get">
+                                    <button type="submit" class="review-btn">Review</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-assessments">No completed assessments.</p>
+                {% endif %}
+            </div>
+
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const tab = this.getAttribute('data-tab');
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    document.getElementById(tab + '-tab').classList.add('active');
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

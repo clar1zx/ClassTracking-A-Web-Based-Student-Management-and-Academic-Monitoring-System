@@ -1,0 +1,103 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #7ab5e6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 20px auto;
+    background-color: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    color: #333;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+
+h2 {
+    color: #4a90e2;
+    margin-top: 0;
+}
+
+.question-block {
+    margin-bottom: 1.5rem;
+}
+
+/* Question Types */
+.choices {
+    margin-left: 1rem;
+}
+
+.question-block label {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+input[type="radio"] {
+    margin-right: 10px;
+}
+
+/* Submit Button Styles */
+.submit-btn {
+    padding: 0.75rem 2rem;
+    font-size: 18px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-block;
+    margin-top: 1.5rem;
+    text-align: center;
+    width: 100%;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.submit-btn:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+}
+
+.submit-btn:active {
+    background-color: #004080;
+}
+
+.submit-btn:disabled {
+    background-color: #d6d6d6;
+    cursor: not-allowed;
+}
+
+/* Already Submitted Alert */
+.already-submitted {
+    padding: 1rem;
+    background-color: #f8d7da;
+    color: #721c24;
+    border-radius: 6px;
+    border: 1px solid #f5c6cb;
+    margin-bottom: 1.5rem;
+}
+
+/* Back Button Styles */
+.back-button {
+    padding: 0.6rem 1.2rem;
+    font-size: 16px;
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    float: right;
+}
+
+.back-button:hover {
+    background-color: #5a6268;
+}

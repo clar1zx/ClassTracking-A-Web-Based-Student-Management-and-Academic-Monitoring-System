@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='home2.css') }}">
+</head>
+<body>
+  <div class="main-wrapper">
+    
+    <!-- Header & Navigation -->
+    <div class="header">
+      <div class="navbar">
+        <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo" />
+        <div class="nav-buttons">
+          <div class="nav-buttons">
+            <a href="{{ url_for('home_admin') }}"><button class="button home active">Home</button></a>
+                    {% if session.get('access') == 'Admin' %}
+                    <a href="{{ url_for('approve_students') }}">
+                        <button class="button student-accounts">Student Accounts</button>
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('attendance_admin') }}"><button class="button attendance">Attendance</button></a>
+                    <a href="{{ url_for('admin_grade') }}"><button class="button grade">Grade Result</button></a>
+                    <a href="{{ url_for('admin_assessment') }}"><button class="button assessment">Assessment</button></a>
+                    <form action="{{ url_for('logout') }}" method="post">
+                        <button class="button logout">Log Out</button>
+                    </form>
+          </div>          
+      </div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="user-info">
+      <div class="profile-and-cards">
+
+        <div class="welcome-section">
+          <h1>Welcome to URS Student Portal!</h1>
+          <p>This portal is your one-stop platform to easily access your academic records, including attendance, quizzes, exams, assessments, and grades. Stay updated, stay organized, and take control of your learning journey!</p>
+        </div>
+        
+        <div class="page-intro">
+          <h2>Manage Student Approvals</h2>
+          <p>This page allows administrators to manage student accounts.
+             You can view pending approval requests and approve new students.
+              Below that, you’ll see a list of already approved students.</p>
+        </div>
+
+        <div class="page-intro">
+          <h2>Attendance Recording System</h2>
+          <p>Use this page to record and review student attendance.</p>
+          <ul>
+            <li><strong>Record Attendance:</strong> Select a student, date, and status (e.g., Present or Absent), and add optional remarks.</li>
+            <li><strong>View Attendance Records:</strong> Filter attendance data by student and month.</li>
+            <li><strong>Attendance Report:</strong> Displays attendance summary and statistics including present, absent, late, and attendance rate.</li>
+            <li><strong>Export Options:</strong> Save attendance data as a CSV or PDF file.</li>
+          </ul>
+        </div>
+
+        <div class="page-intro"> 
+          <h2>Grade Result Page Overview</h2>
+          <p>This page allows administrators to view and compute a student's final academic standing based on multiple grading components. 
+            It includes a form where attendance, quiz average, prelim, midterm, and final exam scores are inputted. The system then calculates
+            the General Weighted Average (GWA) and determines the student's pass/fail status using a predefined grading scale.
+            This ensures accurate and standardized grade computation within the URS Student Portal.</p>
+        </div>
+                                
+        <div class="page-intro"> 
+          <h1>Assessment Page Overview</h1>
+          <p>This page allows administrators to manage student assessments within the URS Student Portal.
+             It displays a table of existing assessments and provides functionality to update their status, create new quizzes, view submissions, upload assessments, and delete or edit entries.
+            Admins can dynamically add new rows for assessments and submit them to the backend for saving. The system uses Flask templating with forms and conditional logic to control what is displayed based on user roles and session data. 
+            JavaScript functions handle the dynamic addition and deletion of rows, and ensure all input data is correctly packaged into hidden fields before submission.</p>
+        </div>
+        
+  </div>
+</body>
+</html>

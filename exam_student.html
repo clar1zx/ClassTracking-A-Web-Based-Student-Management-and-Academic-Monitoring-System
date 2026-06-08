@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Exam Score</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='exam.css') }}">
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="navbar">
+            <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+            <div class="nav-buttons">
+                <a href="{{ url_for('home_student') }}">
+                <button  class="button home">Home</button>
+                </a>
+                
+                <a href="{{ url_for('attendance') }}">
+                <button class="button attendance">Attendance Record</button>
+                </a>
+                
+                <a href="{{ url_for('quiz') }}">
+                <button class="button quiz">Quiz Score</button>
+                </a>
+                
+                <a href="{{ url_for('exam') }}">
+                <button class="button exam active">Exam Score</button>
+                </a>
+
+                <a href="{{ url_for('grade') }}">
+                <button class="button grade">Grade Result</button>
+                </a>
+              
+                <a href="{{ url_for('assessment') }}">
+                <button class="button assessment">Assessment</button>
+                </a>
+            <form action="{{ url_for('logout') }}" method="post">
+                <button class="button logout">Log Out</button>
+            </form>
+                  
+            </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                <h2 class="section-title">Exam Scores</h2>
+                
+                <div class="student-info">
+                    <p><strong>Student Name:</strong></p>
+                    <p><strong>ID Number:</strong></p>
+                    <p><strong>Year & Section:</strong></p>
+                </div>
+                
+                <table class="exam-scores">
+                    <thead>
+                        <tr>
+                            <th>Exam Type</th>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Score</th>
+                            <th>Total Items</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Prelim</td>
+                            <td>{{ date }}</td>
+                            <td>Calculus</td>
+                            <td>92</td>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <td>Prelim</td>
+                            <td>{{ date }}</td>
+                            <td>Fundamentals</td>
+                            <td>88</td>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <td>Midterm</td>
+                            <td>{{ date }}</td>
+                            <td>Fundamentals</td>
+                            <td>78</td>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <td>Midterm</td>
+                            <td>{{ date }}</td>
+                            <td>Fundamentals</td>
+                            <td>85</td>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <td>Finals</td>
+                            <td>{{ date }}</td>
+                            <td>Fundamentals</td>
+                            <td>90</td>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <td>Finals</td>
+                            <td>{{ date }}</td>
+                            <td>Fundamentals</td>
+                            <td>82</td>
+                            <td>100</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><strong>Overall Average</strong></td>
+                            <td><strong>85.8</strong></td>
+                            <td><strong>100</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

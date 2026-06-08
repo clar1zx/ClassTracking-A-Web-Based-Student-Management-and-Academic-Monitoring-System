@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Assessment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Assessment_admin.css') }}" />
+</head>
+<body>
+<div class="main-wrapper">
+    <div class="header">
+        <div class="navbar">
+            <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+            <div class="nav-buttons">
+                <a href="{{ url_for('home_admin') }}"><button class="button home">Home</button></a>
+                {% if session.get('access') == 'Admin' %}
+                    <a href="{{ url_for('approve_students') }}"><button class="button student-accounts">Student Accounts</button></a>
+                {% endif %}
+                <a href="{{ url_for('attendance_admin') }}"><button class="button attendance">Attendance</button></a>
+                <a href="{{ url_for('admin_grade') }}"><button class="button grade">Grade Result</button></a>
+                <a href="{{ url_for('admin_assessment') }}"><button class="button assessment active">Assessment</button></a>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <button class="button logout">Log Out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="content">
+        <div class="content-bg">
+            <div class="table-box">
+                <h1>Assessment Portal</h1>
+
+                <form action="{{ url_for('save_assessments') }}" method="POST" id="save-form" onsubmit="return submitFormAjax(event)">
+                    <div id="assessment-rows"></div>
+
+                    {% for category in ['Prelim', 'Midterm', 'Departmental'] %}
+                        <h2>{{ category }} Assessments</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Available Until</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="{{ category.lower() }}-body">
+                                {% for assessment in assessments %}
+                                    {% if assessment.type == category %}
+                                        <tr>
+                                            <td>{{ assessment.title }}</td>
+                                            <td>{{ assessment.subject }}</td>
+                                            <td>{{ assessment.type }}</td>
+                                            <td>{{ assessment.available_until }}</td>
+                                            <td>
+                                                <form action="{{ url_for('update_status') }}" method="POST" class="status-form">
+                                                    <input type="hidden" name="assessment_id" value="{{ assessment.id }}">
+                                                    <select name="status" onchange="this.form.submit()" class="status-select">
+                                                        <option value="Published" {% if assessment.status == "Published" %}selected{% endif %}>Published</option>
+                                                        <option value="Upcoming" {% if assessment.status == "Upcoming" %}selected{% endif %}>Upcoming</option>
+                                                        <option value="Closed" {% if assessment.status == "Closed" %}selected{% endif %}>Closed</option>
+                                                    </select>
+                                                </form>
+                                            </td>
+                                            <td class="action-buttons">
+                                                <a href="{{ url_for('create_quiz', assessment_id=assessment.id) }}" class="action-btn">Create Assessment</a>
+                                                <a href="{{ url_for('view_submissions', assessment_id=assessment.id) }}" class="action-btn">View Submissions</a>
+                                                <form action="{{ url_for('delete_assessment', assessment_id=assessment.id) }}" method="POST" class="inline-form delete-form">
+                                                    <button type="submit" class="delete-btn">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <button type="button" class="add-btn" onclick="addRow('{{ category }}')">Add {{ category }} Assessment</button>
+                    {% endfor %}
+                    <br><br>
+                    <button class="save-btn" type="submit">Save All Assessments</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add new assessment row
+    function addRow(term) {
+        const rowIndex = Date.now();
+        const tbody = document.getElementById(term.toLowerCase() + "-body");
+        const newRow = document.createElement("tr");
+        newRow.className = "new-assessment-row";
+
+        newRow.innerHTML = `
+            <td><input type="text" name="assessments[${rowIndex}][title]" placeholder="Assessment Title" required /></td>
+            <td><input type="text" name="assessments[${rowIndex}][subject]" placeholder="Subject" required /></td>
+            <td>
+                <select name="assessments[${rowIndex}][type]">
+                    <option value="${term}" selected>${term}</option>
+                </select>
+            </td>
+            <td><input type="datetime-local" name="assessments[${rowIndex}][available_until]" required /></td>
+            <td>
+                <select name="assessments[${rowIndex}][status]">
+                    <option value="Published">Published</option>
+                    <option value="Upcoming">Upcoming</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">Delete</button></td>
+        `;
+
+        tbody.appendChild(newRow);
+    }
+
+    // Delete row
+    function deleteRow(button) {
+        const row = button.closest("tr");
+        row.remove();
+    }
+
+    // Prepare form data
+    function setFormValues(form) {
+        const rows = document.querySelectorAll(".new-assessment-row");
+        const container = form.querySelector("#assessment-rows");
+        container.innerHTML = "";
+
+        let index = 0;
+
+        rows.forEach((row) => {
+            const inputs = row.querySelectorAll("input");
+            const selects = row.querySelectorAll("select");
+
+            if (!inputs[0] || !inputs[0].value) return;
+
+            const values = {
+                title: inputs[0].value,
+                subject: inputs[1].value,
+                type: selects[0]?.value,
+                available_until: inputs[2]?.value,
+                status: selects[1]?.value,
+            };
+
+            for (const key in values) {
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = `assessments[${index}][${key}]`;
+                hiddenInput.value = values[key];
+                container.appendChild(hiddenInput);
+            }
+
+            index++;
+        });
+
+        return true;
+    }
+
+    // Submit form with AJAX
+    function submitFormAjax(event) {
+        event.preventDefault();
+        
+        // First apply the form values
+        setFormValues(document.getElementById('save-form'));
+        
+        // Get the form data
+        const formData = new FormData(document.getElementById('save-form'));
+        
+        // Create and send the AJAX request
+        fetch('{{ url_for("save_assessments") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show a success message
+                showNotification('Assessments saved successfully!', 'success');
+                
+                // Update the tables with the new assessments
+                updateTables(data.assessments);
+                
+                // Clear all new assessment rows
+                document.querySelectorAll('.new-assessment-row').forEach(row => row.remove());
+            } else {
+                showNotification('Error saving assessments: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while saving assessments.', 'error');
+        });
+        
+        return false;
+    }
+    
+    // Update tables with new data
+    function updateTables(assessments) {
+        // Group assessments by type
+        const groupedAssessments = {
+            'Prelim': [],
+            'Midterm': [],
+            'Departmental': []
+        };
+        
+        assessments.forEach(assessment => {
+            if (groupedAssessments[assessment.type]) {
+                groupedAssessments[assessment.type].push(assessment);
+            }
+        });
+        
+        // Update each table
+        for (const type in groupedAssessments) {
+            const tableBody = document.getElementById(type.toLowerCase() + '-body');
+            
+            // Add new assessments to the table
+            groupedAssessments[type].forEach(assessment => {
+                // Check if this assessment is already in the table (by id)
+                const existingRow = Array.from(tableBody.querySelectorAll('tr')).find(
+                    row => row.querySelector('input[name="assessment_id"]')?.value == assessment.id
+                );
+                
+                if (!existingRow) {
+                    // Format the available_until date for display
+                    let formattedDate = assessment.available_until;
+                    if (formattedDate && formattedDate.includes(' ')) {
+                        // Convert from 'YYYY-MM-DD HH:MM:SS' to 'YYYY-MM-DD HH:MM'
+                        formattedDate = formattedDate.split('.')[0];
+                    }
+                    
+                    // Create a new row for this assessment
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+                        <td>${assessment.title}</td>
+                        <td>${assessment.subject}</td>
+                        <td>${assessment.type}</td>
+                        <td>${formattedDate}</td>
+                        <td>
+                            <form action="{{ url_for('update_status') }}" method="POST" class="status-form">
+                                <input type="hidden" name="assessment_id" value="${assessment.id}">
+                                <select name="status" onchange="this.form.submit()" class="status-select">
+                                    <option value="Published" ${assessment.status === "Published" ? "selected" : ""}>Published</option>
+                                    <option value="Upcoming" ${assessment.status === "Upcoming" ? "selected" : ""}>Upcoming</option>
+                                    <option value="Closed" ${assessment.status === "Closed" ? "selected" : ""}>Closed</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td class="action-buttons">
+                            <a href="{{ url_for('create_quiz', assessment_id=0) }}".replace('0', assessment.id) class="action-btn">Create Assessment</a>
+                            <a href="{{ url_for('view_submissions', assessment_id=0) }}".replace('0', assessment.id) class="action-btn">View Submissions</a>
+                            <form action="{{ url_for('delete_assessment', assessment_id=0) }}".replace('0', assessment.id) method="POST" class="inline-form delete-form">
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        </td>
+                    `;
+                    tableBody.appendChild(newRow);
+                    
+                    // Add event listeners to the new form
+                    setupEventListeners(newRow);
+                }
+            });
+        }
+    }
+    
+    // Show notification message
+    function showNotification(message, type) {
+        // Create a notification element
+        const notification = document.createElement('div');
+        notification.className = `flash-message ${type}`;
+        notification.textContent = message;
+        
+        // Add it to the flash messages container
+        let flashContainer = document.querySelector('.flash-messages');
+        if (!flashContainer) {
+            // Create a container if it doesn't exist
+            flashContainer = document.createElement('div');
+            flashContainer.className = 'flash-messages';
+            document.querySelector('.main-wrapper').insertBefore(flashContainer, document.querySelector('.content'));
+        }
+        
+        flashContainer.appendChild(notification);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            notification.remove();
+            if (flashContainer.children.length === 0) {
+                flashContainer.remove();
+            }
+        }, 5000);
+    }
+    
+    // Setup event listeners for AJAX functionality
+    function setupEventListeners(container = document) {
+        // Setup status update forms
+        container.querySelectorAll('.status-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+                
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Status updated successfully!', 'success');
+                    } else {
+                        showNotification('Error updating status: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('An error occurred while updating status.', 'error');
+                });
+            });
+        });
+        
+        // Setup delete forms
+        container.querySelectorAll('.delete-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (confirm('Are you sure you want to delete this assessment?')) {
+                    fetch(this.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Remove the row from the table
+                            this.closest('tr').remove();
+                            showNotification('Assessment deleted successfully!', 'success');
+                        } else {
+                            showNotification('Error deleting assessment: ' + data.message, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('An error occurred while deleting assessment.', 'error');
+                    });
+                }
+            });
+        });
+    }
+    
+    // Initialize event listeners when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        setupEventListeners();
+    });
+</script>
+</body>
+</html>

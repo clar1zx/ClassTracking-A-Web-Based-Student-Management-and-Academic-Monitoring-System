@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>University of Rizal System Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <style>
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+  <img class="logo" src="{{ url_for('static', filename='images.png') }}" alt="University Logo">
+  <form action="{{ url_for('home') }}" method="post" class="form">
+    <div class="form">
+      <select name="access" id="access" required>
+        <option value="">Select type of user</option>
+        <option value="Student">Student</option>
+        <option value="Admin">Admin</option>
+      </select>
+
+      <input id="student_no" name="student_no" type="text" placeholder="Enter your Student No./Admin" required>
+      <input id="Password" name="Password" type="password" placeholder="Password" required>
+
+      <!-- Admin Authentication Key (hidden unless Admin selected) -->
+      <input id="auth_key" name="auth_key" type="text" class="hidden" placeholder="Enter Admin Authentication Key">
+
+      <button type="submit" name="login">Log in</button>
+
+      <div class="links">
+        <a href="{{ url_for('register') }}" class="button register-button">Register</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  const accessSelect = document.getElementById('access');
+  const authKeyInput = document.getElementById('auth_key');
+
+  accessSelect.addEventListener('change', function () {
+    if (this.value === 'Admin') {
+      authKeyInput.classList.remove('hidden');
+      authKeyInput.setAttribute('required', 'required');
+    } else {
+      authKeyInput.classList.add('hidden');
+      authKeyInput.removeAttribute('required');
+      authKeyInput.value = '';
+    }
+  });
+</script>
+
+</body>
+</html>

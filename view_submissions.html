@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Submissions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='view_submissions.css') }}" />
+</head>
+<body>
+    <div class="main-wrapper"> <br>
+        <div style="margin-bottom: 15px;">
+        <a href="{{ url_for('admin_assessment') }}" class="btn" style="text-decoration: none; padding: 8px 12px; background-color: #007BFF; color: white; border-radius: 4px;">← Back to Assessments</a>
+        </div>
+        <div class="header">
+            <h1>View Submissions</h1>
+        </div>
+
+        {% if submissions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Last Name</th>
+                        <th>Student Number</th>
+                        <th>Score</th>
+                        <th>Total</th>
+                        <th>Submission Time</th>
+                        <th>Submitted</th>
+                        <th>View Answers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for submission in submissions %}
+                        <tr>
+                            <td>{{ submission.Name }}</td>
+                            <td>{{ submission.LastName }}</td>
+                            <td>{{ submission.student_no }}</td>
+                            <td>{{ submission.score }}</td>
+                            <td>{{ submission.total }}</td>
+                            <td>{{ submission.timestamp }}</td>
+                            <td>{{ submission.is_submitted }}</td>
+                            <td>
+                                <a href="{{ url_for('view_answer', assessment_id=assessment_id, student_no=submission.student_no) }}">View All Answers</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No submissions found for this quiz.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Accounts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Assessment_admin.css') }}" />
+    <style>
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+            font-family: sans-serif;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .student-table thead tr {
+            background-color: #2c3e50;
+            color: #ffffff;
+            text-align: left;
+        }
+        
+        .student-table th,
+        .student-table td {
+            padding: 12px 15px;
+        }
+        
+        .student-table tbody tr {
+            border-bottom: 1px solid #dddddd;
+        }
+        
+        .student-table tbody tr:nth-of-type(even) {
+            background-color: #f3f3f3;
+        }
+        
+        .student-table tbody tr:last-of-type {
+            border-bottom: 2px solid #2c3e50;
+        }
+        
+        .student-table tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .action-buttons {
+            display: inline-flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 8px !important;
+            white-space: nowrap !important;
+        }
+        
+        .approve-btn {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .approve-btn:hover {
+            background-color: #218838;
+        }
+        
+        .reject-btn {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: #dc3545;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .reject-btn:hover {
+            background-color: #c82333;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-family: sans-serif;
+        }
+        
+        .content-container {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="navbar">
+                <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+                <div class="nav-buttons">
+                    <!--Buttons for Navigation-->
+                    <a href="{{ url_for('home_admin') }}">
+                    <button class="button home">Home</button>
+                    </a>
+                    {% if session.get('access') == 'Admin' %}
+                    <a href="{{ url_for('approve_students') }}">
+                        <button class="button student-accounts active">Student Accounts</button>
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('attendance_admin') }}">
+                    <button class="button attendance">Attendance</button>
+                    </a>
+
+                    <a href="{{ url_for('admin_grade') }}">
+                    <button class="button grade">Grade Result</button>
+                    </a>
+
+                    <a href="{{ url_for('admin_assessment') }}">
+                    <button class="button assessment">Assessment</button>
+                    </a>
+                    <form action="{{ url_for('logout') }}" method="post">
+                        <button class="button logout">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="content-container">
+            <h1>Pending Student Approvals</h1>
+
+            {% if pending_students %}
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>Student No</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in pending_students %}
+                        <tr>
+                            <td>{{ student[0] }}</td>  <!-- student_no -->
+                            <td>{{ student[1] }}</td>  <!-- first_name -->
+                            <td>{{ student[2] }}</td>  <!-- last_name -->
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('approve_student', student_no=student[0]) }}" class="approve-btn">Approve</a>
+                                    <a href="{{ url_for('reject_student', student_no=student[0]) }}" class="reject-btn">Reject</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No pending students at the moment.</p>
+            {% endif %}
+
+            <h1>Approved Students</h1>
+
+            {% if approved_students %}
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>Student No</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in approved_students %}
+                        <tr>
+                            <td>{{ student[0] }}</td>  <!-- student_no -->
+                            <td>{{ student[1] }}</td>  <!-- first_name -->
+                            <td>{{ student[2] }}</td>  <!-- last_name -->
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No approved students at the moment.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

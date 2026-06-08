@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Portal - Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}" />
+</head>
+<body>
+  <div class="main-wrapper">
+    <!-- Header/Navbar -->
+    <div class="header">
+      <div class="navbar">
+        <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo" />
+        <div class="nav-buttons">
+          <a href="{{ url_for('home_student') }}"><button class="button home active">Home</button></a>
+          <a href="{{ url_for('attendance') }}"><button class="button attendance">Attendance Record</button></a>
+          <a href="{{ url_for('grade') }}"><button class="button grade">Grade Result</button></a>
+          <a href="{{ url_for('assessment') }}"><button class="button assessment">Assessment</button></a>
+          <form action="{{ url_for('logout') }}" method="post"><button class="button logout">Log Out</button></form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="welcome-box">
+      <h2>Welcome, {{ user.Name }} {{ user.LastName }} 👋</h2>
+      <p class="welcome-msg">Here’s your student dashboard. Stay updated with your records!</p>
+    </div>
+
+    <div class="dashboard-wrapper">
+      <!-- Left Panel: Student Info -->
+      <div class="user-info">
+        <div class="user-card">
+          <h3>Student Information</h3>
+          <p><strong>Student No:</strong> {{ user.student_no }}</p>
+          <p><strong>First Name:</strong> {{ user.Name }}</p>
+          <p><strong>Last Name:</strong> {{ user.LastName }}</p>
+          <p><strong>Course:</strong> {{ user.Course }}</p>
+          <p><strong>Section:</strong> {{ user.Section }}</p>
+          <p><strong>Year Level:</strong> {{ user.yr_lvl }}</p>
+        </div>
+      </div>
+
+      <!-- Right Panel: Calendar with Events -->
+      <div class="calendar-card">
+        <div class="calendar-header">
+          <button onclick="changeMonth(-1)" class="month-btn">❮ Prev</button>
+          <h3 class="calendar-title" id="calendar-title"></h3>
+          <button onclick="changeMonth(1)" class="month-btn">Next ❯</button>
+        </div>
+        <div class="today-label" id="today-label"></div>
+        
+        <!-- Days of the Week Row -->
+        <div class="calendar-days">
+          <div class="calendar-day header">Sun</div>
+          <div class="calendar-day header">Mon</div>
+          <div class="calendar-day header">Tue</div>
+          <div class="calendar-day header">Wed</div>
+          <div class="calendar-day header">Thu</div>
+          <div class="calendar-day header">Fri</div>
+          <div class="calendar-day header">Sat</div>
+        </div>
+      
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+    </div>
+
+    <div class="dashboard-wrapper">
+    
+      <!-- Right Panel: Calendar with Events -->
+      <div class="calendar-card">
+        <h3>Upcoming Assessments</h3>
+        <table class="assessment-table">
+          <thead>
+            <tr>
+              <th>ASSESSMENT</th>
+              <th>SUBJECT</th>
+              <th>TYPE</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if upcoming_assessments %}
+              {% for assessment in upcoming_assessments %}
+                <tr>
+                  <td>{{ assessment.title }}</td>
+                  <td>{{ assessment.subject }}</td>
+                  <td>{{ assessment.type }}</td>
+                  <td>{{ assessment.status }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5">No upcoming assessments.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+    
+        <h3>Published Assessments</h3>
+        <table class="assessment-table">
+          <thead>
+            <tr>
+              <th>ASSESSMENT</th>
+              <th>SUBJECT</th>
+              <th>TYPE</th>
+              <th>AVAILABLE UNTIL</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if published_assessments %}
+              {% for assessment in published_assessments %}
+                <tr>
+                  <td>{{ assessment.title }}</td>
+                  <td>{{ assessment.subject }}</td>
+                  <td>{{ assessment.type }}</td>
+                  <td>{{ assessment.available_until }}</td>
+                  <td>{{ assessment.status }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5">No published assessments.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+    
+        <h3>Closed Assessments</h3>
+        <table class="assessment-table">
+          <thead>
+            <tr>
+              <th>ASSESSMENT</th>
+              <th>SUBJECT</th>
+              <th>TYPE</th>
+              <th>AVAILABLE UNTIL</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if closed_assessments %}
+              {% for assessment in closed_assessments %}
+                <tr>
+                  <td>{{ assessment.title }}</td>
+                  <td>{{ assessment.subject }}</td>
+                  <td>{{ assessment.type }}</td>
+                  <td>{{ assessment.available_until }}</td>
+                  <td>{{ assessment.status }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5">No closed assessments.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+
+    <!-- Script to generate calendar with events -->
+    <script>
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+    
+      let currentDate = new Date();
+    
+      const events = {
+      };
+    
+      function renderCalendar(date) {
+        const year = date.getFullYear();
+        const month = date.getMonth();
+        const day = new Date().getDate();
+    
+        document.getElementById("calendar-title").innerText = `${monthNames[month]} ${year}`;
+        document.getElementById("today-label").innerText = 
+          (date.getMonth() === new Date().getMonth() && year === new Date().getFullYear()) 
+          ? `Today: ${monthNames[month]} ${day}, ${year}` 
+          : "";
+    
+        const grid = document.getElementById("calendar-grid");
+        grid.innerHTML = "";
+    
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+    
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement("div");
+          empty.classList.add("calendar-day", "empty");
+          grid.appendChild(empty);
+        }
+    
+        for (let i = 1; i <= daysInMonth; i++) {
+          const dateDiv = document.createElement("div");
+          dateDiv.classList.add("calendar-day");
+    
+          if (
+            i === new Date().getDate() &&
+            month === new Date().getMonth() &&
+            year === new Date().getFullYear()
+          ) {
+            const todayCircle = document.createElement("div");
+            todayCircle.classList.add("today-circle");
+            todayCircle.innerText = i;
+            dateDiv.appendChild(todayCircle);
+          } else {
+            dateDiv.innerHTML = `<div class="date-number">${i}</div>`;
+          }
+    
+          if (events[i] && month === new Date().getMonth()) {
+            const eventLabel = document.createElement("div");
+            eventLabel.classList.add("event-label");
+            eventLabel.innerText = events[i];
+            eventLabel.title = events[i];
+            dateDiv.appendChild(eventLabel);
+          }
+    
+          grid.appendChild(dateDiv);
+        }
+      }
+    
+      function changeMonth(direction) {
+        currentDate.setMonth(currentDate.getMonth() + direction);
+        renderCalendar(currentDate);
+      }
+    
+      // Initial render
+      renderCalendar(currentDate);
+    </script>
+  </div>
+</body>
+</html>

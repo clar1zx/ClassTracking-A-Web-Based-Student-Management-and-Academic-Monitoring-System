@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Form</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='register.css') }}">
+  <style>
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Register Form</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form action="{{ url_for('register') }}" method="POST">
+      <label>Student No.</label>
+      <input type="text" placeholder="Your Student Number" name="student_no" required>
+
+      <div class="name-fields">
+        <div>
+          <label for="Name">First Name</label>
+          <input type="text" placeholder="First Name" name="Name" required>
+        </div>
+        <div>
+          <label for="LastName">Last Name</label>
+          <input type="text" placeholder="Last Name" name="LastName" required>
+        </div>
+      </div>
+
+      <label for="password">Password</label>
+      <input type="password" placeholder="Password must be 8-16 characters" name="password" required>
+
+      <label for="Course">Course</label>
+      <select name="Course" required>
+        <option value="" disabled selected>Select your engineering course</option>
+        <option value="BSCE">BS Civil Engineering</option>
+        <option value="BSME">BS Mechanical Engineering</option>
+        <option value="BSEE">BS Electrical Engineering</option>
+        <option value="BSECE">BS Electronics and Communications Engineering</option>
+        <option value="BSCPE">BS Computer Engineering</option>
+      </select>
+
+      <label for="yr_lvl">Year Level</label>
+      <select name="yr_lvl" required>
+        <option value="" disabled selected>Select your year level</option>
+        <option value="1">1st Year</option>
+        <option value="2">2nd Year</option>
+        <option value="3">3rd Year</option>
+        <option value="4">4th Year</option>
+      </select>
+
+      <label for="Section">Section</label>
+      <select name="Section" required>
+        <option value="" disabled selected>Select your section</option>
+        <option value="A">Section A</option>
+        <option value="B">Section B</option>
+        <option value="C">Section C</option>
+      </select>
+
+      <button type="submit">Register</button>
+      <a href="{{ url_for('index') }}">Already have an account?</a>
+    </form>
+  </div>
+
+</body>
+</html>

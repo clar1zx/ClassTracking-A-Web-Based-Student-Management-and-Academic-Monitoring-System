@@ -1,0 +1,272 @@
+body {
+    background-color: #61a8de;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .main-wrapper {
+    background-color: #ffffff;
+    max-width: 1200px;
+    margin: 30px auto;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #61a8de;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+
+.logo {
+    height: 70px;
+    margin-right: 20px;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 15px;
+}
+  
+.nav-buttons a {
+    text-decoration: none;
+}
+  
+.nav-buttons button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 20px;
+    background-color: #d6e9f9;
+    cursor: pointer;
+    font-weight: bold;
+    color: #333;
+    transition: all 0.3s ease;
+}
+  
+.nav-buttons button:hover {
+    background-color: #b3d1f0;
+}
+  
+.nav-buttons button.active {
+    background-color: #3a80d2;
+    color: white;
+}
+
+.content {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+}
+
+h1 {
+    color: #333;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+
+.student-info {
+    margin-bottom: 20px;
+    background-color: #f0f8ff;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #4a90e2;
+}
+
+.student-info p {
+    margin: 5px 0;
+    font-size: 16px;
+}
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+
+
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+  
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+  
+th, td {
+    padding: 12px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+  
+th {
+    background-color: #3a85d1;
+    color: white;
+}
+  
+input[type="text"] {
+    width: 100%;
+    padding: 6px;
+    box-sizing: border-box;
+}
+  
+.save-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background-color: #a7f3d0;
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .save-btn:hover {
+    background-color: #6ee7b7;
+  }
+
+  .action-buttons {
+  display: flex;
+  flex-direction: column; /* Stack the buttons vertically */
+  gap: 10px; /* Add gap between buttons */
+  align-items: center; 
+}
+
+/* Individual button styling */
+.action-btn {
+  padding: 6px 12px;
+  background-color: #337ab7;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
+  width: 100px; /* Full width of the column */
+}
+
+.action-btn:hover {
+  background-color: #286090;
+}
+
+  .create-btn:hover {
+    background-color: lightcyan;
+  }
+
+.delete-btn {
+    padding: 6px 12px;
+    border: none;
+    background-color: #f87171;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+    width: 100px;
+  }
+  
+  .delete-btn:hover {
+    background-color: #ef4444;
+  }
+  .add-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background-color: #93c5fd;
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .add-btn:hover {
+    background-color: #60a5fa;
+  } 
+
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    padding-top: 60px;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+  }
+  
+  .modal-content {
+    background-color: #fff;
+    margin: auto;
+    padding: 20px;
+    border-radius: 10px;
+    width: 50%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  }
+  
+  .close {
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+
+/* Flash messages */
+.flash-messages {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+.flash-message {
+  padding: 10px 20px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  font-size: 16px;
+  color: white;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  animation: fadeOut 3s forwards;
+}
+
+.flash-message.success {
+  background-color: #28a745;
+}
+
+.flash-message.info {
+  background-color: #17a2b8;
+}
+
+@keyframes fadeOut {
+  100% {
+    opacity: 0;
+  }
+}
+
+.button.back {
+  background-color: #337ab7;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  float: right;
+}
+
+.button.back:hover {
+  background-color: rgb(0, 174, 255);
+}

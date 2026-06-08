@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ quiz_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='view_quiz.css') }}">
+</head>
+<body>
+    <div style="margin-bottom: 15px;">
+        <a href="{{ url_for('admin_assessment') }}" class="btn" style="text-decoration: none; padding: 8px 12px; background-color: #007BFF; color: white; border-radius: 4px;">← Back to Assessments</a>
+    </div>
+    <h1>Quiz: {{ quiz_name }}</h1>
+
+    {% if questions|length == 0 %}
+        <p>No questions available for this quiz.</p>
+    {% else %}
+        <table border="1">
+            <tr>
+                <th>Question</th>
+                <th>Choices</th>
+                <th>Correct Answer</th>
+            </tr>
+            {% for q in questions %}
+            <tr>
+                <td>{{ q.question }}</td>
+                <td>
+                    <ul>
+                        <li>{{ q.choice1 }}</li>
+                        <li>{{ q.choice2 }}</li>
+                        <li>{{ q.choice3 }}</li>
+                        <li>{{ q.choice4 }}</li>
+                    </ul>
+                </td>
+                <td>{{ q.correct_answer }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+</body>
+</html>
+

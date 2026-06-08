@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance Record</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='attendance.css') }}">
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="navbar">
+      <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="Logo" class="logo">
+      <div class="nav-buttons">
+        <a href="{{ url_for('home_student') }}">
+          <button  class="button home">Home</button>
+        </a>
+      
+        <a href="{{ url_for('attendance') }}">
+          <button class="button attendance active">Attendance Record</button>
+        </a>
+
+        <a href="{{ url_for('quiz') }}">
+          <button class="button quiz">Quiz Score</button>
+        </a>
+
+        <a href="{{ url_for('exam') }}">
+          <button class="button quiz">Exam Score</button>
+        </a>
+
+        <a href="{{ url_for('grade') }}">
+          <button class="button quiz">Grade Result</button>
+        </a>
+    
+        <a href="{{ url_for('assessment') }}">
+          <button class="button quiz">Assessment</button>
+        </a>
+        
+        <form action="{{ url_for('logout') }}" method="post">
+          <button class="button logout">Log Out</button>
+        </form>
+        
+      </div>
+    </div>
+
+    <div class="content">
+      <h1>Attendance Record</h1>
+        
+      <div class="student-info">
+        <p><strong>Student Name:</strong> <span id="student-name"></span></p>
+        <p><strong>ID Number:</strong> <span id="student-id"></span></p>
+        <p><strong>Year & Section:</strong> <span id="year-section">Year 2, Section A</span></p>
+      </div>
+
+      <div class="month-navigation">
+        <h2 id="current-month">January 2025</h2>
+      </div>
+
+      <div class="table-container">
+        <table id="attendance-table">
+          <thead>
+            <tr>
+              <th>Sun</th>
+              <th>Mon</th>
+              <th>Tue</th>
+              <th>Wed</th>
+              <th>Thu</th>
+              <th>Fri</th>
+              <th>Sat</th>
+            </tr>
+          </thead>
+          <tbody id="calendar-body">
+            <!-- Calendar will be generated dynamically by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="month-navigation-buttons">
+        <button type="button" class="nav-btn prev-btn">Previous Month</button>
+        <button type="button" class="nav-btn next-btn">Next Month</button>
+      </div>
+      
+      <div class="attendance-summary">
+        <div class="summary-box">
+          <div class="summary-label">Present</div>
+          <div class="summary-value" id="present-count">14</div>
+          <div class="present-indicator">Present</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">Absent</div>
+          <div class="summary-value" id="absent-count">2</div>
+          <div class="absent-indicator">Absent</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">Late</div>
+          <div class="summary-value" id="late-count">2</div>
+          <div class="late-indicator">Late</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">Attendance Rate</div>
+          <div class="summary-value" id="attendance-rate">90%</div>
+        </div>
+      </div>
+      
+      <div class="actions">
+        <button type="button" class="print-btn">Print Record</button>
+        <button type="button" class="download-btn">Download CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Sample attendance data for demonstration
+      const attendanceData = {
+        '2025-01-01': 'present',
+        '2025-01-02': 'present',
+        '2025-01-03': 'absent',
+        '2025-01-06': 'late',
+        '2025-01-07': 'present',
+        '2025-01-08': 'present',
+        '2025-01-09': 'present',
+        '2025-01-10': 'present',
+        '2025-01-13': 'present',
+        '2025-01-14': 'present',
+        '2025-01-15': 'present',
+        '2025-01-16': 'absent',
+        '2025-01-17': 'present',
+        '2025-01-20': 'present',
+        '2025-01-21': 'late',
+        '2025-01-22': 'present',
+        '2025-01-23': 'present',
+        '2025-01-24': 'holiday',
+        '2025-01-27': 'present',
+        '2025-01-28': 'present',
+        '2025-01-29': 'present',
+        '2025-01-30': 'present',
+        '2025-01-31': 'present',
+        
+        // February data example
+        '2025-02-03': 'present',
+        '2025-02-04': 'present',
+        '2025-02-05': 'late',
+        '2025-02-06': 'present',
+        '2025-02-07': 'present',
+        '2025-02-10': 'absent',
+        '2025-02-11': 'present',
+        '2025-02-12': 'present',
+        '2025-02-13': 'present',
+        '2025-02-14': 'holiday',
+        '2025-02-17': 'present',
+        '2025-02-18': 'present',
+        '2025-02-19': 'present',
+        '2025-02-20': 'late',
+        '2025-02-21': 'present',
+        '2025-02-24': 'present',
+        '2025-02-25': 'present',
+        '2025-02-26': 'present',
+        '2025-02-27': 'present',
+        '2025-02-28': 'present'
+      };
+      
+      // Student information
+      const studentInfo = {
+        name: "Juan Dela Cruz",
+        id: "2023-12345",
+        yearSection: "Year 2, Section A"
+      };
+      
+      // Set student information
+      document.getElementById('student-name').textContent = studentInfo.name;
+      document.getElementById('student-id').textContent = studentInfo.id;
+      document.getElementById('year-section').textContent = studentInfo.yearSection;
+      
+      // Month navigation functionality
+      const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      
+      let currentDate = new Date(2025, 0, 1); // January 1, 2025
+      
+      const monthDisplay = document.getElementById('current-month');
+      const prevBtn = document.querySelector('.prev-btn');
+      const nextBtn = document.querySelector('.next-btn');
+      const calendarBody = document.getElementById('calendar-body');
+      
+      // Print and Download buttons
+      const printBtn = document.querySelector('.print-btn');
+      const downloadBtn = document.querySelector('.download-btn');
+      
+      // Function to generate calendar
+      function generateCalendar(year, month) {
+        // Clear existing calendar
+        calendarBody.innerHTML = '';
+        
+        // Get first day of month and last day of month
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        
+        // Get day of week for first day (0 = Sunday, 6 = Saturday)
+        let startDay = firstDay.getDay();
+        
+        // Create calendar rows and cells
+        let date = 1;
+        let calendarHTML = '';
+        
+        // Create weeks
+        for (let i = 0; i < 6; i++) {
+          // Stop if we've gone beyond the last day of the month
+          if (date > lastDay.getDate()) break;
+          
+          calendarHTML += '<tr>';
+          
+          // Create days in the week
+          for (let j = 0; j < 7; j++) {
+            if (i === 0 && j < startDay) {
+              // Add previous month's days
+              const prevMonthLastDay = new Date(year, month, 0).getDate();
+              const prevDate = prevMonthLastDay - (startDay - j - 1);
+              calendarHTML += `<td class="weekend">${prevDate}</td>`;
+            } 
+            else if (date > lastDay.getDate()) {
+              // Add next month's days
+              const nextDate = date - lastDay.getDate();
+              calendarHTML += `<td class="weekend">${nextDate}</td>`;
+              date++;
+            } 
+            else {
+              // Add current month's days
+              const currentDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+              const status = attendanceData[currentDate] || '';
+              
+              // Weekend check (0 = Sunday, 6 = Saturday)
+              if (j === 0 || j === 6) {
+                calendarHTML += `<td class="weekend">${date}</td>`;
+              } else {
+                // Weekday with attendance status
+                if (status) {
+                  calendarHTML += `<td class="status ${status}">${date}</td>`;
+                } else {
+                  calendarHTML += `<td>${date}</td>`;
+                }
+              }
+              date++;
+            }
+          }
+          
+          calendarHTML += '</tr>';
+        }
+        
+        calendarBody.innerHTML = calendarHTML;
+      }
+      
+      function updateMonthDisplay() {
+        monthDisplay.textContent = `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+        generateCalendar(currentDate.getFullYear(), currentDate.getMonth());
+        updateAttendanceSummary();
+      }
+      
+      // Calculate attendance summary for current month
+      function updateAttendanceSummary() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth() + 1;
+        
+        let presentCount = 0;
+        let absentCount = 0;
+        let lateCount = 0;
+        
+        // Loop through attendance data for current month
+        for (let key in attendanceData) {
+          if (key.startsWith(`${year}-${String(month).padStart(2, '0')}`)) {
+            const status = attendanceData[key];
+            if (status === 'present') presentCount++;
+            else if (status === 'absent') absentCount++;
+            else if (status === 'late') lateCount++;
+          }
+        }
+        
+        document.getElementById('present-count').textContent = presentCount;
+        document.getElementById('absent-count').textContent = absentCount;
+        document.getElementById('late-count').textContent = lateCount;
+        
+        const totalDays = presentCount + absentCount + lateCount;
+        const attendanceRate = totalDays > 0 ? Math.round((presentCount / totalDays) * 100) : 0;
+        document.getElementById('attendance-rate').textContent = attendanceRate + '%';
+      }
+      
+      // Add event listeners for month navigation
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function() {
+          currentDate.setMonth(currentDate.getMonth() - 1);
+          updateMonthDisplay();
+        });
+      }
+      
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function() {
+          currentDate.setMonth(currentDate.getMonth() + 1);
+          updateMonthDisplay();
+        });
+      }
+      
+      // Print functionality
+      if (printBtn) {
+        printBtn.addEventListener('click', function() {
+          const printWindow = window.open('', '_blank');
+          const currentMonthYear = `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+          
+          let printContent = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <title>Attendance Record - ${currentMonthYear}</title>
+              <style>
+                body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+                h1 { color: #1e88e5; text-align: center; }
+                .student-info { margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+                th { background-color: #f2f2f2; }
+                .present { background-color: rgba(40, 167, 69, 0.1); }
+                .absent { background-color: rgba(220, 53, 69, 0.1); }
+                .late { background-color: rgba(255, 193, 7, 0.1); }
+                .holiday { background-color: rgba(13, 110, 253, 0.1); }
+                .summary { margin-top: 20px; display: flex; justify-content: space-around; }
+                .summary-item { text-align: center; }
+                .summary-value { font-size: 24px; font-weight: bold; }
+                @media print { .no-print { display: none; } }
+              </style>
+            </head>
+            <body>
+              <h1>Attendance Record - ${currentMonthYear}</h1>
+              
+              <div class="student-info">
+                <p><strong>Student Name:</strong> ${studentInfo.name}</p>
+                <p><strong>ID Number:</strong> ${studentInfo.id}</p>
+                <p><strong>Year & Section:</strong> ${studentInfo.yearSection}</p>
+              </div>
+              
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sun</th>
+                    <th>Mon</th>
+                    <th>Tue</th>
+                    <th>Wed</th>
+                    <th>Thu</th>
+                    <th>Fri</th>
+                    <th>Sat</th>
+                  </tr>
+                </thead>
+                <tbody>
+          `;
+          
+          // Create calendar for printing
+          const year = currentDate.getFullYear();
+          const month = currentDate.getMonth();
+          const firstDay = new Date(year, month, 1);
+          const lastDay = new Date(year, month + 1, 0);
+          let startDay = firstDay.getDay();
+          let date = 1;
+          
+          // Create calendar rows for print
+          for (let i = 0; i < 6; i++) {
+            if (date > lastDay.getDate()) break;
+            
+            printContent += '<tr>';
+            
+            for (let j = 0; j < 7; j++) {
+              if (i === 0 && j < startDay) {
+                const prevMonthLastDay = new Date(year, month, 0).getDate();
+                const prevDate = prevMonthLastDay - (startDay - j - 1);
+                printContent += `<td style="color: #ccc;">${prevDate}</td>`;
+              } 
+              else if (date > lastDay.getDate()) {
+                const nextDate = date - lastDay.getDate();
+                printContent += `<td style="color: #ccc;">${nextDate}</td>`;
+                date++;
+              } 
+              else {
+                const currentDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+                const status = attendanceData[currentDate] || '';
+                
+                if (j === 0 || j === 6) {
+                  printContent += `<td style="background-color: #f9f9f9; color: #aaa;">${date}</td>`;
+                } else {
+                  if (status) {
+                    printContent += `<td class="${status}">${date} (${status.charAt(0).toUpperCase() + status.slice(1)})</td>`;
+                  } else {
+                    printContent += `<td>${date}</td>`;
+                  }
+                }
+                date++;
+              }
+            }
+            
+            printContent += '</tr>';
+          }
+          
+          // Get current summary values
+          const presentCount = document.getElementById('present-count').textContent;
+          const absentCount = document.getElementById('absent-count').textContent;
+          const lateCount = document.getElementById('late-count').textContent;
+          const attendanceRate = document.getElementById('attendance-rate').textContent;
+          
+          printContent += `
+                </tbody>
+              </table>
+              
+              <div class="summary">
+                <div class="summary-item">
+                  <div>Present</div>
+                  <div class="summary-value">${presentCount}</div>
+                </div>
+                <div class="summary-item">
+                  <div>Absent</div>
+                  <div class="summary-value">${absentCount}</div>
+                </div>
+                <div class="summary-item">
+                  <div>Late</div>
+                  <div class="summary-value">${lateCount}</div>
+                </div>
+                <div class="summary-item">
+                  <div>Attendance Rate</div>
+                  <div class="summary-value">${attendanceRate}</div>
+                </div>
+              </div>
+              
+              <div class="no-print" style="text-align: center; margin-top: 30px;">
+                <button onclick="window.print();">Print</button>
+                <button onclick="window.close();">Close</button>
+              </div>
+            </body>
+            </html>
+          `;
+          
+          printWindow.document.open();
+          printWindow.document.write(printContent);
+          printWindow.document.close();
+        });
+      }
+      
+      // Download CSV functionality
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', function() {
+          const year = currentDate.getFullYear();
+          const month = currentDate.getMonth() + 1;
+          const monthName = months[currentDate.getMonth()];
+          
+          // Create CSV content
+          let csvContent = 'Date,Day,Status\n';
+          
+          // Get all days in the month
+          const daysInMonth = new Date(year, month, 0).getDate();
+          
+          // Add data for each day
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const date = new Date(year, month - 1, day);
+            const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'long' });
+            
+            // Skip weekends
+            if (dayOfWeek === 'Saturday' || dayOfWeek === 'Sunday') {
+              continue;
+            }
+            
+            const status = attendanceData[dateStr] || 'N/A';
+            const statusFormatted = status.charAt(0).toUpperCase() + status.slice(1);
+            csvContent += `${dateStr},${dayOfWeek},${statusFormatted}\n`;
+          }
+          
+          // Create and trigger download
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const filename = `${studentInfo.name}_${monthName}_${year}_Attendance.csv`;
+          
+          // Create download link and click it
+          const link = document.createElement('a');
+          link.setAttribute('href', url);
+          link.setAttribute('download', filename);
+          link.style.visibility = 'hidden';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        });
+      }
+      
+      // Initialize display
+      updateMonthDisplay();
+    });
+  </script>
+</body>
+</html>

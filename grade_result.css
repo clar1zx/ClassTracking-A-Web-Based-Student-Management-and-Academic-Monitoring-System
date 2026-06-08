@@ -1,0 +1,208 @@
+body {
+    background-color: #61a8de;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .main-wrapper {
+    background-color: #ffffff;
+    max-width: 1200px;
+    margin: 30px auto;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #61a8de;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+
+.logo {
+    height: 70px;
+    margin-right: 20px;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 15px;
+}
+  
+.nav-buttons a {
+    text-decoration: none;
+}
+  
+.nav-buttons button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 20px;
+    background-color: #d6e9f9;
+    cursor: pointer;
+    font-weight: bold;
+    color: #333;
+    transition: all 0.3s ease;
+}
+  
+.nav-buttons button:hover {
+    background-color: #b3d1f0;
+}
+  
+.nav-buttons button.active {
+    background-color: #3a80d2;
+    color: white;
+}
+
+.content {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+}
+
+h1 {
+    color: #333;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+
+.student-info {
+    margin-bottom: 20px;
+    background-color: #f0f8ff;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #4a90e2;
+}
+
+.student-info p {
+    margin: 5px 0;
+    font-size: 16px;
+}
+
+.semester-selector {
+    margin-bottom: 20px;
+}
+
+.semester-selector select {
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.grade-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.grade-table th, .grade-table td {
+    padding: 12px 15px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+.grade-table th {
+    background-color: #4a90e2;
+    color: white;
+    font-weight: bold;
+}
+
+.grade-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+.grade-table tr:hover {
+    background-color: #e6f2ff;
+}
+
+.passed {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.failed {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.summary-section {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.gpa-box, .remarks-box {
+    flex: 1;
+    background-color: #f0f8ff;
+    padding: 15px;
+    border-radius: 8px;
+    border-top: 4px solid #4a90e2;
+}
+
+.gpa-box h2, .remarks-box h2 {
+    margin-top: 0;
+    color: #4a90e2;
+    font-size: 18px;
+}
+
+.gpa {
+    font-size: 36px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.action-btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.print-btn {
+    background-color: #6c757d;
+}
+
+.download-btn {
+    background-color: #28a745;
+}
+
+.action-btn:hover {
+    opacity: 0.9;
+}
+
+@media screen and (max-width: 768px) {
+    .nav-buttons {
+        flex-wrap: wrap;
+    }
+    
+    .nav-btn {
+        margin: 3px;
+    }
+    
+    .summary-section {
+        flex-direction: column;
+    }
+    
+    .grade-table {
+        font-size: 14px;
+    }
+    
+    .grade-table th, .grade-table td {
+        padding: 8px;
+    }
+}

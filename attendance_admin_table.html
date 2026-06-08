@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance Recording System</title>
+  <link rel="stylesheet" href="{{url_for('static', filename='attendance.css')}}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="navbar">
+      <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+      <div class="nav-buttons">
+        <a href="{{ url_for('home_admin') }}">
+          <button class="button home">Home</button>
+        </a>
+        {% if session.get('access') == 'Admin' %}
+          <a href="{{ url_for('approve_students') }}">
+            <button class="button student-accounts">Student Accounts</button>
+          </a>
+        {% endif %}
+        <a href="{{ url_for('attendance_admin') }}">
+          <button class="button attendance active">Attendance</button>
+        </a>
+    
+        <a href="{{ url_for('admin_grade') }}">
+          <button class="button grade">Grade Result</button>
+        </a>
+        <a href="{{ url_for('admin_assessment') }}">
+          <button class="button assessment">Assessment</button>
+        </a>
+        
+        <form action="{{ url_for('logout') }}" method="post">
+          <button class="button logout">Log Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="content">
+      <h1>Attendance Recording System</h1>
+      
+      <div id="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+      
+      <div class="recording-section">
+        <h2>Record Attendance</h2>
+        <form action="{{ url_for('record_attendance') }}" method="post" id="record-form">
+          <div class="input-group">
+            <label for="student-id-input">Student Number:</label>
+            <select id="student-id-input" name="student_id" class="searchable-select" required>
+              <option value="">Search Student Number</option>
+              {% for student in students %}
+                <option value="{{ student.student_no }}">{{ student.student_no }} - {{ student.Name }} {{ student.LastName }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="attendance-date">Date:</label>
+            <input type="date" id="attendance-date" name="attendance_date" required>
+          </div>
+          <div class="input-group">
+            <label for="attendance-time">Time:</label>
+            <input type="time" id="attendance-time" name="attendance_time" required>
+          </div>
+          <div class="input-group">
+            <label for="status-select">Status:</label>
+            <select id="status-select" name="status">
+              <option value="present">Present</option>
+              <option value="absent">Absent</option>
+              <option value="late">Late</option>
+              <option value="excused">Excused</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="remarks">Remarks:</label>
+            <input type="text" id="remarks" name="remarks" placeholder="Optional remarks">
+          </div>
+          <button type="submit" class="action-btn">Record Attendance</button>
+        </form>
+      </div>
+      
+      <div class="view-options">
+        <h2>View Attendance Records</h2>
+        <form id="view-attendance-form" action="javascript:void(0);">
+          <div class="input-group">
+            <label for="view-type">Display:</label>
+            <select id="view-type" name="view_type">
+              <option value="individual">Individual Student</option>
+              <option value="class">Entire Class</option>
+            </select>
+          </div>
+          <div id="individual-options">
+            <div class="input-group">
+              <label for="view-student-id">Student Number:</label>
+              <select id="view-student-id" name="student_id" class="searchable-select">
+                <option value="">Search Student Number</option>
+                {% for student in students %}
+                  <option value="{{ student.student_no }}">{{ student.student_no }} - {{ student.Name }} {{ student.LastName }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div id="class-options" style="display: none;">
+            <div class="input-group">
+              <label for="class-section">Section:</label>
+              <select id="class-section" name="section" required>
+                <option value="">Select Section</option>
+                {% set unique_sections = {} %}
+                {% for student in students %}
+                  {% if student.yr_lvl is defined and student.Section is defined %}
+                    {% set section_key = (student.yr_lvl|string if student.yr_lvl else '') + ',' + (student.Section|string if student.Section else '') %}  
+                    {% set section_value = (student.yr_lvl|string if student.yr_lvl else '') + ', Section ' + (student.Section|string if student.Section else '') %}
+                    {% if section_key not in unique_sections %}
+                      {% set _ = unique_sections.update({section_key: section_value}) %}
+                      <option value="{{ student.Section }}">{{ section_value }}</option>
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="month-select">Month:</label>
+            <select id="month-select" name="month">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+          </div>
+          <button type="submit" class="action-btn">View Records</button>
+        </form>
+      </div>
+
+      <div class="attendance-display">
+        <h2 id="display-title">Attendance Report</h2>
+        
+        <div id="individual-view">
+          <div class="student-info">
+            <p><strong>Student Name:</strong> <span id="student-name">-</span></p>
+            <p><strong>ID Number:</strong> <span id="student-id">-</span></p>
+            <p><strong>Year & Section:</strong> <span id="year-section">-</span></p>
+          </div>
+
+          <div class="table-container">
+            <table id="individual-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="individual-tbody">
+                <!-- Will be populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="attendance-summary">
+            <div class="summary-box">
+              <div class="summary-label">Present</div>
+              <div class="summary-value" id="present-count">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Absent</div>
+              <div class="summary-value" id="absent-count">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Late</div>
+              <div class="summary-value" id="late-count">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Attendance Rate</div>
+              <div class="summary-value" id="attendance-rate">0%</div>
+            </div>
+          </div>
+        </div>
+        
+        <div id="class-view" style="display: none;">
+          <h3 id="class-title">Section - Month</h3>
+          <div class="table-container">
+            <table id="class-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student Name</th>
+                  <th>Present Days</th>
+                  <th>Absent Days</th>
+                  <th>Late Days</th>
+                  <th>Attendance Rate</th>
+                </tr>
+              </thead>
+              <tbody id="class-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <div class="export-options">
+        <h2>Export Options</h2>
+        <button id="export-csv" class="export-btn">Export as CSV</button>
+        <button id="export-pdf" class="export-btn">Export as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      $('.searchable-select').select2({
+        placeholder: "Search for a student...",
+        allowClear: true,
+        width: '100%'
+      });
+      
+      // Make section dropdown searchable too
+      $('#class-section').select2({
+        placeholder: "Select a section...",
+        allowClear: true,
+        width: '100%'
+      });
+
+      setTimeout(function() {
+        const flashMessages = document.querySelector('#flash-messages');
+        if (flashMessages) {
+          const alerts = flashMessages.querySelectorAll('.alert');
+          alerts.forEach(alert => {
+            alert.style.opacity = '0';
+            setTimeout(() => {
+              if (alert.parentNode) {
+                alert.parentNode.removeChild(alert);
+              }
+            }, 1000);
+          });
+        }
+      }, 5000);
+      
+      const today = new Date();
+      const dateInput = document.getElementById('attendance-date');
+      dateInput.valueAsDate = today;
+      
+      // Set current time as default for the time input
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const timeInput = document.getElementById('attendance-time');
+      timeInput.value = `${hours}:${minutes}`;
+
+      const monthSelect = document.getElementById('month-select');
+      monthSelect.value = today.getMonth();
+
+      document.getElementById('view-type').addEventListener('change', function() {
+        const viewType = this.value;
+        if (viewType === 'individual') {
+          document.getElementById('individual-options').style.display = 'block';
+          document.getElementById('class-options').style.display = 'none';
+        } else {
+          document.getElementById('individual-options').style.display = 'none';
+          document.getElementById('class-options').style.display = 'block';
+        }
+      });
+
+      document.getElementById('view-attendance-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const viewType = document.getElementById('view-type').value;
+        const month = document.getElementById('month-select').value;
+
+        let url = '/view_attendance?view_type=' + viewType + '&month=' + month;
+
+        if (viewType === 'individual') {
+          const studentId = document.getElementById('view-student-id').value;
+          if (!studentId) {
+            alert('Please select a student');
+            return;
+          }
+          url += '&student_id=' + studentId;
+
+        } else {
+          const section = document.getElementById('class-section').value;
+          if (!section) {
+            alert('Please select a section');
+            return;
+          }
+          url += '&section=' + section;
+        }
+
+        fetch(url)
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              if (data.viewType === 'individual') {
+                displayIndividualAttendance(data);
+              } else {
+                displayClassAttendance(data);
+              }
+            } else {
+              alert(data.message || 'Failed to retrieve attendance data');
+            }
+          })
+          .catch(error => {
+            console.error('Error fetching attendance data:', error);
+            alert('An error occurred while fetching attendance data');
+          });
+      });
+
+      function displayIndividualAttendance(data) {
+        document.getElementById('individual-view').style.display = 'block';
+        document.getElementById('class-view').style.display = 'none';
+      
+        const student = data.student;
+      
+        document.getElementById('student-name').textContent = student.Name + ' ' + student.LastName;
+        document.getElementById('student-id').textContent = student.student_no;
+        document.getElementById('year-section').textContent = '' + student.yr_lvl + ', Section ' + student.Section;
+      
+        const tbody = document.getElementById('individual-tbody');
+        tbody.innerHTML = '';
+      
+        if (data.records && data.records.length > 0) {
+          data.records.forEach(record => {
+            const row = document.createElement('tr');
+            const dateParts = record.attendance_date.split('-');
+            const formattedDate = `${dateParts[1]}/${dateParts[2]}/${dateParts[0]}`;
+            
+            // Format time properly if available
+            let formattedTime = 'N/A';
+            if (record.attendance_time) {
+              // If time is in HH:MM:SS format, convert to HH:MM AM/PM
+              if (record.attendance_time.includes(':')) {
+                const timeParts = record.attendance_time.split(':');
+                let hours = parseInt(timeParts[0]);
+                const minutes = timeParts[1].padStart(2, '0');
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; // Convert 0 to 12
+                formattedTime = `${hours}:${minutes} ${ampm}`;
+              } else {
+                formattedTime = record.attendance_time;
+              }
+            }
+            
+            row.innerHTML = `
+              <td>${formattedDate}</td>
+              <td>${formattedTime}</td>
+              <td class="${record.status}">${capitalize(record.status)}</td>
+              <td>${record.remarks || ''}</td>
+            `;
+            tbody.appendChild(row);
+          });
+        } else {
+          const row = document.createElement('tr');
+          row.innerHTML = '<td colspan="4" style="text-align:center;">No attendance records found</td>';
+          tbody.appendChild(row);
+        }
+      
+        document.getElementById('present-count').textContent = data.stats.present;
+        document.getElementById('absent-count').textContent = data.stats.absent;
+        document.getElementById('late-count').textContent = data.stats.late;
+        document.getElementById('attendance-rate').textContent = data.stats.attendanceRate + '%';
+      }
+
+      function displayClassAttendance(data) {
+        document.getElementById('individual-view').style.display = 'none';
+        document.getElementById('class-view').style.display = 'block';
+
+        const monthName = getMonthName(parseInt(data.month));
+        document.getElementById('class-title').textContent = `Section ${data.section} - ${monthName}`;
+
+        const tbody = document.getElementById('class-tbody');
+        tbody.innerHTML = '';
+
+        if (data.students && data.students.length > 0) {
+          data.students.forEach(student => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>${student.student_no}</td>
+              <td>${student.Name} ${student.LastName}</td>
+              <td>${student.stats.present}</td>
+              <td>${student.stats.absent}</td>
+              <td>${student.stats.late}</td>
+              <td>${student.stats.attendanceRate}%</td>
+            `;
+            tbody.appendChild(row);
+          });
+        } else {
+          const row = document.createElement('tr');
+          row.innerHTML = '<td colspan="6" style="text-align:center;">No students found in this section</td>';
+          tbody.appendChild(row);
+        }
+      }
+
+      function capitalize(string) {
+        return string.charAt(0).toUpperCase() + string.slice(1);
+      }
+
+      function getMonthName(monthIndex) {
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                       'July', 'August', 'September', 'October', 'November', 'December'];
+        return months[monthIndex];
+      }
+
+  // Export as CSV function
+  document.getElementById('export-csv').addEventListener('click', function() {
+    const table = document.getElementById('class-table');
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const data = [];
+    rows.forEach(row => {
+      const cells = Array.from(row.querySelectorAll('td, th')).map(cell => cell.textContent.trim());
+      if (cells.length > 0) {
+        data.push(cells);
+      }
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+    XLSX.writeFile(wb, 'attendance_data.csv');
+  });
+
+  // Export as PDF function
+  document.getElementById('export-pdf').addEventListener('click', function() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Get the attendance table data
+    const table = document.getElementById('class-table');
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const tableData = [];
+
+    rows.forEach((row, index) => {
+      const cells = Array.from(row.querySelectorAll('td, th')).map(cell => cell.textContent.trim());
+      tableData.push(cells);
+    });
+
+    // Table formatting for PDF
+    doc.autoTable({
+      head: [tableData[0]],  // table headers
+      body: tableData.slice(1),  // table body
+      startY: 20,  // Start the table after a title
+      margin: { top: 10 },
+    });
+
+    // Save PDF with the desired filename
+    doc.save('attendance_report.pdf');
+  });
+});
+  </script>
+</body>
+</html>

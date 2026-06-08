@@ -1,0 +1,643 @@
+body {
+  background-color: #61a8de;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.main-wrapper {
+  background-color: #ffffff;
+  max-width: 1200px;
+  margin: 30px auto;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #61a8de;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.logo {
+  height: 70px;
+  margin-right: 20px;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 15px;
+}
+
+.nav-buttons a {
+  text-decoration: none;
+}
+
+/* Enhanced Nav Buttons */
+.nav-buttons button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 20px;
+  background-color: #d6e9f9;
+  cursor: pointer;
+  font-weight: 600;
+  color: #333;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  letter-spacing: 0.2px;
+}
+
+.nav-buttons button:hover {
+  background-color: #b3d1f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+}
+
+.nav-buttons button.active {
+  background-color: #3a80d2;
+  color: white;
+  box-shadow: 0 3px 8px rgba(58,128,210,0.3);
+}
+
+/* Add some styling for the hidden quizzes and the add quiz button */
+.hidden-quiz {
+  display: none;
+}
+
+/* Enhanced Add Quiz Button */
+.add-quiz-btn {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 6px rgba(76,175,80,0.2);
+}
+.add-quiz-btn:hover {
+  background-color: #45a049;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(76,175,80,0.3);
+}
+
+/* Enhanced Action Button */
+.action-btn {
+  background-color: #2563eb;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+  letter-spacing: 0.3px;
+}
+
+.action-btn:hover {
+background-color: #1d4ed8;
+box-shadow: 0 5px 14px rgba(37, 99, 235, 0.3);
+transform: translateY(-2px);
+}
+
+/* Enhanced Save Buttons */
+.save-btn, 
+.grade-entry-table button:first-child {
+background-color: #10b981;
+color: white;
+box-shadow: 0 3px 8px rgba(16, 185, 129, 0.25);
+border: none;
+padding: 10px 20px;
+border-radius: 10px;
+font-weight: 600;
+transition: all 0.3s ease;
+letter-spacing: 0.3px;
+}
+
+.save-btn:hover,
+.grade-entry-table button:first-child:hover {
+background-color: #059669;
+box-shadow: 0 5px 15px rgba(16, 185, 129, 0.35);
+transform: translateY(-2px);
+}
+
+/* Enhanced Calculate Buttons */
+.calculate-btn {
+background-color: #f59e0b;
+color: white;
+box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
+text-decoration: none;
+display: inline-block;
+border: none;
+padding: 12px 24px;
+border-radius: 10px;
+font-weight: 600;
+transition: all 0.3s ease;
+letter-spacing: 0.3px;
+}
+
+.calculate-btn:hover {
+background-color: #d97706;
+box-shadow: 0 5px 15px rgba(245, 158, 11, 0.35);
+transform: translateY(-2px);
+}
+
+/* Enhanced Delete/Remove Buttons */
+.grade-entry-table button:nth-child(2) {
+background-color: #ef4444;
+color: white;
+box-shadow: 0 3px 8px rgba(239, 68, 68, 0.25);
+border: none;
+padding: 10px 20px;
+border-radius: 10px;
+font-weight: 600;
+transition: all 0.3s ease;
+letter-spacing: 0.3px;
+}
+
+.grade-entry-table button:nth-child(2):hover {
+background-color: #dc2626;
+box-shadow: 0 5px 15px rgba(239, 68, 68, 0.35);
+transform: translateY(-2px);
+}
+
+/* Enhanced Search Buttons */
+.search-container button {
+background-color: #6366f1;
+color: white;
+border: none;
+padding: 12px 20px;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+transition: all 0.3s ease;
+box-shadow: 0 3px 8px rgba(99, 102, 241, 0.25);
+letter-spacing: 0.3px;
+}
+
+.search-container button:hover {
+background-color: #4f46e5;
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(99, 102, 241, 0.35);
+}
+
+/* Headings */
+.content h1 {
+margin-top: 24px;
+color: #1e293b;
+font-size: 28px;
+font-weight: 700;
+letter-spacing: -0.5px;
+margin-bottom: 30px;
+}
+
+.content h2 {
+color: #334155;
+font-size: 22px;
+font-weight: 600;
+letter-spacing: -0.3px;
+margin-bottom: 20px;
+}
+
+/* Content Containers */
+.student-selector,
+.student-info,
+.grading-section,
+.search-section,
+.records-section {
+background: #ffffff;
+border-radius: 16px;
+padding: 30px;
+margin-bottom: 30px;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+/* Form Elements */
+.input-group {
+margin-bottom: 22px;
+display: flex;
+flex-direction: column;
+}
+
+.input-group label, 
+.student-selector label {
+margin-bottom: 8px;
+font-weight: 600;
+color: #475569;
+font-size: 15px;
+display: block;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="number"],
+select {
+padding: 12px 14px;
+border: 1px solid #cbd5e1;
+border-radius: 8px;
+font-size: 15px;
+transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus,
+select:focus {
+border-color: #2563eb;
+outline: none;
+box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#student-dropdown {
+width: 100%;
+margin-bottom: 20px;
+}
+
+/* Search Section */
+.search-container {
+display: flex;
+gap: 15px;
+align-items: center;
+margin-bottom: 24px;
+}
+
+.search-container input {
+flex: 1;
+}
+
+/* Enhanced Export Buttons Container */
+.export-buttons {
+display: flex;
+gap: 12px;
+justify-content: flex-end;
+margin-bottom: 20px;
+}
+
+.export-buttons a {
+min-width: 150px;
+text-align: center;
+text-decoration: none;
+padding: 12px 20px;
+border-radius: 10px;
+font-weight: 600;
+transition: all 0.3s ease;
+color: white;
+background-color: #3b82f6;
+box-shadow: 0 3px 8px rgba(59, 130, 246, 0.25);
+display: inline-block;
+}
+
+.export-buttons a:hover {
+background-color: #2563eb;
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(59, 130, 246, 0.35);
+}
+
+/* Enhanced Action Buttons Container */
+.action-buttons-container {
+display: flex;
+gap: 15px;
+margin-top: 25px;
+justify-content: center;
+}
+
+.action-buttons-container button {
+min-width: 200px;
+}
+
+/* Unified Table Styling */
+.grade-entry-table,
+.records-table,
+.submissions-table {
+width: 100%;
+border-collapse: separate;
+border-spacing: 0;
+margin-top: 20px;
+box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+border-radius: 10px;
+overflow: hidden;
+table-layout: fixed;
+}
+
+/* Table Headers */
+.grade-entry-table th,
+.records-table th,
+.submissions-table th {
+background-color: #2563eb;
+color: white;
+font-size: 14px;
+padding: 18px 16px;
+text-transform: uppercase;
+letter-spacing: 0.6px;
+font-weight: 600;
+text-align: center;
+position: sticky;
+top: 0;
+}
+
+/* Table Cells */
+.grade-entry-table td,
+.records-table td,
+.submissions-table td {
+padding: 16px 14px;
+text-align: center;
+font-size: 15px;
+border-bottom: 1px solid #e2e8f0;
+transition: background-color 0.2s;
+color: #475569;
+vertical-align: middle;
+}
+
+/* Table Row Styling */
+.grade-entry-table tbody tr:last-child td,
+.records-table tbody tr:last-child td,
+.submissions-table tbody tr:last-child td {
+border-bottom: none;
+}
+
+.grade-entry-table tbody tr:nth-child(even),
+.records-table tbody tr:nth-child(even),
+.submissions-table tbody tr:nth-child(even) {
+background-color: #f8fafc;
+}
+
+.grade-entry-table tbody tr:hover,
+.records-table tbody tr:hover,
+.submissions-table tbody tr:hover {
+background-color: #f1f5f9;
+}
+
+/* Enhanced table buttons */
+.grade-entry-table button {
+padding: 8px 16px;
+font-size: 14px;
+margin: 0 3px;
+min-width: 80px;
+border-radius: 6px;
+border: none;
+font-weight: 600;
+transition: all 0.3s ease;
+}
+
+/* Input fields in tables */
+.grade-entry-table input[type="number"],
+.grade-entry-table input[type="text"] {
+width: 90%;
+padding: 10px 12px;
+border: 1px solid #cbd5e1;
+border-radius: 6px;
+font-size: 14px;
+text-align: center;
+}
+
+/* Enhanced Tabs Styling */
+.grading-tabs {
+display: flex;
+border-bottom: 2px solid #e2e8f0;
+margin-bottom: 24px;
+gap: 4px;
+}
+
+.tab-button {
+padding: 14px 22px;
+border: none;
+background-color: #f1f5f9;
+cursor: pointer;
+font-size: 15px;
+transition: all 0.25s ease;
+border-radius: 8px 8px 0 0;
+margin-right: 4px;
+font-weight: 600;
+color: #64748b;
+position: relative;
+bottom: -2px;
+box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+}
+
+.tab-button:hover {
+background-color: #e2e8f0;
+color: #334155;
+}
+
+.tab-button.active {
+background-color: #2563eb;
+color: white;
+border-bottom: 2px solid #2563eb;
+box-shadow: 0 -3px 8px rgba(37, 99, 235, 0.2);
+}
+
+.tab-content {
+display: none;
+padding: 20px 0;
+}
+
+.tab-content.active {
+display: block;
+}
+
+/* Student Info Section */
+.student-info {
+background-color: #f0f7ff;
+padding: 24px;
+border-radius: 10px;
+border-left: 4px solid #2563eb;
+}
+
+.student-info p {
+margin: 6px 0;
+font-size: 16px;
+color: #334155;
+line-height: 1.6;
+}
+
+/* Grade Indicators */
+.grade-entry-table span[id$="-remarks"] {
+display: inline-block;
+padding: 6px 12px;
+border-radius: 6px;
+font-weight: 500;
+font-size: 14px;
+}
+
+.grade-entry-table .passed {
+background-color: rgba(16, 185, 129, 0.12);
+color: #047857;
+}
+
+.grade-entry-table .failed {
+background-color: rgba(239, 68, 68, 0.12);
+color: #b91c1c;
+}
+
+/* Enhanced Calculation buttons in tables */
+.term-total button {
+background-color: #f59e0b;
+color: white;
+padding: 10px 16px;
+width: auto;
+margin: 0 auto;
+display: block;
+border: none;
+border-radius: 8px;
+font-weight: 600;
+transition: all 0.3s ease;
+box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
+}
+
+.term-total button:hover {
+background-color: #d97706;
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(245, 158, 11, 0.35);
+}
+
+/* Enhanced View Submissions Button */
+.view-submissions-container {
+display: flex;
+justify-content: flex-end;
+margin-bottom: 18px;
+}
+
+.view-submissions-btn {
+background-color: #2563eb;
+color: white;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 14px;
+text-decoration: none;
+padding: 10px 18px;
+border-radius: 8px;
+font-weight: 600;
+transition: all 0.3s ease;
+box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+}
+
+.view-submissions-btn:hover {
+background-color: #1d4ed8;
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(37, 99, 235, 0.35);
+}
+
+/* Modal Styling */
+.modal {
+display: none;
+position: fixed;
+z-index: 1000;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+overflow: auto;
+background-color: rgba(0, 0, 0, 0.6);
+animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+.modal-content {
+background-color: #fff;
+margin: 5% auto;
+padding: 30px;
+border-radius: 16px;
+width: 80%;
+max-width: 1000px;
+box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+from { transform: translateY(-30px); opacity: 0; }
+to { transform: translateY(0); opacity: 1; }
+}
+
+.close {
+color: #64748b;
+font-size: 28px;
+font-weight: bold;
+cursor: pointer;
+transition: color 0.3s;
+float: right;
+}
+
+.close:hover {
+color: #334155;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+body {
+  font-size: 15px;
+}
+
+.navbar {
+  flex-direction: column;
+  padding: 15px;
+}
+
+.logo {
+  margin-bottom: 15px;
+}
+
+.nav-buttons {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.button, 
+.action-btn, 
+.save-btn, 
+.calculate-btn {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.student-selector,
+.student-info,
+.grading-section,
+.search-section,
+.records-section {
+  padding: 20px 15px;
+}
+
+.search-container {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.search-container button {
+  width: 100%;
+}
+
+.export-buttons {
+  flex-direction: column;
+}
+
+.action-buttons-container {
+  flex-direction: column;
+}
+
+.grade-entry-table,
+.records-table,
+.submissions-table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-content {
+  width: 95%;
+  padding: 20px;
+}
+}

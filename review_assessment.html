@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Assessment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='review_assessment.css') }}">
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <h1>Review Assessment</h1>
+
+        <h2>{{ assessment_info['assessment_name'] }}</h2> <!-- assessment_name -->
+
+        <!-- Assessment Information Table -->
+        <table>
+            <tr>
+                <th>Subject</th>
+                <td>{{ assessment_info['subject'] }}</td>
+            </tr>
+            <tr>
+                <th>Type</th>
+                <td>{{ assessment_info['type'] }}</td>
+            </tr>
+            <tr>
+                <th>Available Until</th>
+                <td>{{ assessment_info['available_until'] }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>{{ assessment_info['status'] }}</td>
+            </tr>
+        </table>
+
+        <h3>Your Result:</h3>
+
+        <!-- Student Result Table -->
+        <table>
+            <tr>
+                <th>Score</th>
+                <td>{{ student_result['score'] }} / {{ student_result['total'] }}</td>
+            </tr>
+            <tr>
+                <th>Submitted On</th>
+                <td>{{ student_result['submitted_at'] }}</td>
+            </tr>
+            <tr>
+                <th>Submitted</th>
+                <td>{{ 'Yes' if student_result['is_submitted'] == 1 else 'No' }}</td>
+            </tr>
+        </table>
+        
+        <button class="back-btn" onclick="window.location.href='{{ url_for('assessment') }}'">Back to Assessment Portal</button>
+
+        <!-- Flash messages (if any) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+</body>
+</html>

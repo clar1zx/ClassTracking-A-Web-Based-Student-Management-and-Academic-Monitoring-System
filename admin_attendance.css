@@ -1,0 +1,132 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #73bdf3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+  }
+  
+  .container button {
+    cursor: pointer;
+  }
+  
+  .container {
+    width: 1240px;
+    height: 1024px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  
+  .top-bar {
+    width: 1151px;
+    height: 91px;
+    position: absolute;
+    left: 195px;
+    top: 106px;
+    background: #66A7E4;
+    border-radius: 42px;
+    border: 1px solid black;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .content-bg {
+    width: 1100px;
+    height: 650px;
+    border: 1px solid black;
+    border-radius: 42px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    padding: 30px;
+    overflow-y: auto;
+  }
+  
+  input[type="text"] {
+    padding: 10px;
+    width: 250px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-bottom: 30px;
+  }
+  
+  .cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 20px;
+  }
+  
+  .card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    width: 300px;
+    flex: 0 0 auto;
+    transition: transform 0.2s ease;
+  }
+  
+  .card:hover {
+    transform: scale(1.02);
+  }
+  
+  .header {
+    background-color: #eaf4ff;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+    text-align: left;
+    border-left: 4px solid #3498db;
+  }
+  
+  .label {
+    font-weight: bold;
+  }
+  
+  .attendance-box {
+    display: flex;
+    flex-wrap: wrap;
+    background-color: white;
+    color: green;
+    gap: 10px;
+    border-radius: 15px;
+    padding: 20px;
+    left: 200px;
+    justify-content: space-between;
+  }
+  
+  .stat {
+    flex: 1 1 45%;
+    padding: 30px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+
+  }
+  
+  .present {
+    background-color: #d4f8d4;
+    color: green;
+  }
+  
+  .absent {
+    background-color: #f8d4d4;
+    color: red;
+  }
+  
+  .late {
+    background-color: #ffe8b3;
+    color: #b36b00;
+  }
+  
+  .rate {
+    background-color: #d4ecff;
+    color: #007acc;
+  }
+  
+  .card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }

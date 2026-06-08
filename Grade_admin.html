@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Grade_admin.css') }}" />
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="navbar">
+                <img src="https://assets.onecompiler.app/439qgpha6/43e8hv7f3/URSLOGO.png" alt="School Logo" class="logo">
+                <div class="nav-buttons">
+                    <a href="{{ url_for('home_admin') }}"><button class="button home">Home</button></a>
+                    {% if session.get('access') == 'Admin' %}
+                    <a href="{{ url_for('approve_students') }}">
+                        <button class="button student-accounts">Student Accounts</button>
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('attendance_admin') }}"><button class="button attendance">Attendance</button></a>
+                    <a href="{{ url_for('admin_grade') }}"><button class="button grade active">Grade Result</button></a>
+                    <a href="{{ url_for('admin_assessment') }}"><button class="button assessment">Assessment</button></a>
+                    <form action="{{ url_for('logout') }}" method="post">
+                        <button class="button logout">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <h1>Grading Management System</h1>
+            <div class="view-submissions-container">
+                <a href="#" class="view-submissions-btn" onclick="openSubmissionsModal()">View Submissions</a>
+            </div>
+
+            <!-- Student Dropdown -->
+            <div class="student-selector">
+              <label for="student-dropdown">Select Student:</label>
+              <select id="student-dropdown" onchange="loadStudentInfo()">
+                  <option value="">-- Select a Student --</option>
+                  {% for student in students %}
+                      <option value="{{ student.student_no }}|{{ student.full_name }}|{{ student.year_section }}">
+                          {{ student.student_no }} - {{ student.full_name }} ({{ student.year_section }})
+                      </option>
+                  {% endfor %}
+              </select>
+            </div>
+
+            <div class="student-info">
+                <p><strong>Student Name:</strong> <span id="student-name">-</span></p>
+                <p><strong>ID Number:</strong> <span id="student-id">-</span></p>
+                <p><strong>Year & Section:</strong> <span id="year-section">-</span></p>
+            </div>
+
+            <!-- Grade Entry Tabs -->
+            <div class="grading-section">
+                <h2>Grade Entry</h2>
+                <div class="grading-tabs">
+                    <button class="tab-button active" onclick="openTab(event, 'prelimTab')">Prelim</button>
+                    <button class="tab-button" onclick="openTab(event, 'midtermTab')">Midterm</button>
+                    <button class="tab-button" onclick="openTab(event, 'finalTab')">Finals</button>
+                </div>
+
+                <!-- Prelim Tab -->
+                <div id="prelimTab" class="tab-content active">
+                    <button class="add-quiz-btn" id="prelim-add-quiz" onclick="addNextQuiz('prelim')">Add Quiz</button>
+                    <table class="grade-entry-table">
+                      <thead>
+                        <tr>
+                          <th>ASSESSMENT</th>
+                          <th>SCORE</th>
+                          <th>TOTAL SCORE</th>
+                          <th>EQUIVALENT GRADE</th>
+                          <th>REMARKS</th>
+                          <th>ACTIONS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Quiz 1</td>
+                          <td><input type="number" id="prelim-quiz1" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="prelim-quiz1-total" min="0" max="100" step="0.01"></td>
+                          <td id="prelim-quiz1-equivalent">-</td>
+                          <td id="prelim-quiz1-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('prelim', 'quiz1')">Save</button>
+                            <button onclick="deleteGrade('prelim', 'quiz1')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr class="hidden-quiz" id="prelim-quiz2-row">
+                          <td>Quiz 2</td>
+                          <td><input type="number" id="prelim-quiz2" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="prelim-quiz2-total" min="0" max="100" step="0.01"></td>
+                          <td id="prelim-quiz2-equivalent">-</td>
+                          <td id="prelim-quiz2-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('prelim', 'quiz2')">Save</button>
+                            <button onclick="deleteGrade('prelim', 'quiz2')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr class="hidden-quiz" id="prelim-quiz3-row">
+                          <td>Quiz 3</td>
+                          <td><input type="number" id="prelim-quiz3" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="prelim-quiz3-total" min="0" max="100" step="0.01"></td>
+                          <td id="prelim-quiz3-equivalent">-</td>
+                          <td id="prelim-quiz3-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('prelim', 'quiz3')">Save</button>
+                            <button onclick="deleteGrade('prelim', 'quiz3')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Exam</td>
+                          <td><input type="number" id="prelim-exam" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="prelim-exam-total" min="0" max="100" step="0.01"></td>
+                          <td id="prelim-exam-equivalent">-</td>
+                          <td id="prelim-exam-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('prelim', 'exam')">Save</button>
+                            <button onclick="deleteGrade('prelim', 'exam')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Prelim Grade</strong></td>
+                            <td id="prelim-grade" contenteditable="false">-</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                </div>
+
+                <!-- Midterm Tab -->
+                <div id="midtermTab" class="tab-content">
+                    <button class="add-quiz-btn" id="midterm-add-quiz" onclick="addNextQuiz('midterm')">Add Quiz</button>
+                    <table class="grade-entry-table">
+                      <thead>
+                        <tr>
+                          <th>ASSESSMENT</th>
+                          <th>SCORE</th>
+                          <th>TOTAL SCORE</th>
+                          <th>EQUIVALENT GRADE</th>
+                          <th>REMARKS</th>
+                          <th>ACTIONS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Quiz 1</td>
+                          <td><input type="number" id="midterm-quiz1" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="midterm-quiz1-total" min="0" max="100" step="0.01"></td>
+                          <td id="midterm-quiz1-equivalent">-</td>
+                          <td id="midterm-quiz1-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('midterm', 'quiz1')">Save</button>
+                            <button onclick="deleteGrade('midterm', 'quiz1')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr class="hidden-quiz" id="midterm-quiz2-row">
+                          <td>Quiz 2</td>
+                          <td><input type="number" id="midterm-quiz2" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="midterm-quiz2-total" min="0" max="100" step="0.01"></td>
+                          <td id="midterm-quiz2-equivalent">-</td>
+                          <td id="midterm-quiz2-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('midterm', 'quiz2')">Save</button>
+                            <button onclick="deleteGrade('midterm', 'quiz2')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr class="hidden-quiz" id="midterm-quiz3-row">
+                          <td>Quiz 3</td>
+                          <td><input type="number" id="midterm-quiz3" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="midterm-quiz3-total" min="0" max="100" step="0.01"></td>
+                          <td id="midterm-quiz3-equivalent">-</td>
+                          <td id="midterm-quiz3-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('midterm', 'quiz3')">Save</button>
+                            <button onclick="deleteGrade('midterm', 'quiz3')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Exam</td>
+                          <td><input type="number" id="midterm-exam" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="midterm-exam-total" min="0" max="100" step="0.01"></td>
+                          <td id="midterm-exam-equivalent">-</td>
+                          <td id="midterm-exam-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('midterm', 'exam')">Save</button>
+                            <button onclick="deleteGrade('midterm', 'exam')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Midterm Grade</strong></td>
+                            <td id="midterm-grade" contenteditable="false">-</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                </div>
+
+                <!-- Final Tab -->
+                <div id="finalTab" class="tab-content">
+                    <button class="add-quiz-btn" id="final-add-quiz" onclick="addNextQuiz('final')">Add Quiz</button>
+                    <table class="grade-entry-table">
+                      <thead>
+                        <tr>
+                          <th>ASSESSMENT</th>
+                          <th>SCORE</th>
+                          <th>TOTAL SCORE</th>
+                          <th>EQUIVALENT GRADE</th>
+                          <th>REMARKS</th>
+                          <th>ACTIONS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Quiz 1</td>
+                          <td><input type="number" id="final-quiz1" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="final-quiz1-total" min="0" max="100" step="0.01"></td>
+                          <td id="final-quiz1-equivalent">-</td>
+                          <td id="final-quiz1-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('final', 'quiz1')">Save</button>
+                            <button onclick="deleteGrade('final', 'quiz1')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr class="hidden-quiz" id="final-quiz2-row">
+                          <td>Quiz 2</td>
+                          <td><input type="number" id="final-quiz2" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="final-quiz2-total" min="0" max="100" step="0.01"></td>
+                          <td id="final-quiz2-equivalent">-</td>
+                          <td id="final-quiz2-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('final', 'quiz2')">Save</button>
+                            <button onclick="deleteGrade('final', 'quiz2')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr class="hidden-quiz" id="final-quiz3-row">
+                          <td>Quiz 3</td>
+                          <td><input type="number" id="final-quiz3" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="final-quiz3-total" min="0" max="100" step="0.01"></td>
+                          <td id="final-quiz3-equivalent">-</td>
+                          <td id="final-quiz3-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('final', 'quiz3')">Save</button>
+                            <button onclick="deleteGrade('final', 'quiz3')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Exam</td>
+                          <td><input type="number" id="final-exam" min="0" max="100" step="0.01" class="score-input"></td>
+                          <td><input type="number" id="final-exam-total" min="0" max="100" step="0.01"></td>
+                          <td id="final-exam-equivalent">-</td>
+                          <td id="final-exam-remarks">-</td>
+                          <td>
+                            <button onclick="saveGrade('final', 'exam')">Save</button>
+                            <button onclick="deleteGrade('final', 'exam')">Delete</button>
+                          </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Final Grade</strong></td>
+                            <td id="final-grade" contenteditable="false">-</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                </div>
+                <div class="action-buttons-container">
+                    <button id="calculateOverallBtn" class="action-btn" onclick="calculateAllGrades()">Calculate Overall Grade</button>
+                    <button id="addRecordsBtn" class="action-btn" onclick="addAllToRecords()">Add Grade Records</button>
+                </div>
+            </div>
+
+            <!-- Search Bar for Grade Records -->
+            <div class="search-section">
+                <h2>Search Grade Records</h2>
+                <div class="search-container">
+                    <input type="text" id="searchStudentId" placeholder="Enter Student ID..." oninput="searchGradeRecords()">
+                    <button onclick="searchGradeRecords()">Search</button>
+                    <button onclick="loadGradeRecords()">Show All</button>
+                </div>
+            </div>
+
+            <!-- Grade Records Table + Export -->
+            <div class="records-section">
+                <h2>Grade Records</h2><div class="export-buttons">
+                    <a href="/export_csv" class="calculate-btn" download>Export as CSV</a>
+                    <a href="/export_pdf" class="calculate-btn" download>Export as PDF</a>
+                </div>
+                <table class="records-table" id="gradeRecordsTable">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Prelim</th>
+                            <th>Midterm</th>
+                            <th>Final</th>
+                            <th>Equivalent Grade</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gradeRecordsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submissions Modal -->
+    <div id="submissionsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSubmissionsModal()">×</span>
+            <h2>Student Submissions</h2>
+            <table class="submissions-table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Assessment Title</th>
+                        <th>Type</th>
+                        <th>Score</th>
+                        <th>Submission Date</th>
+                    </tr>
+                </thead>
+                <tbody id="submissionsTableBody">
+                    <!-- Submissions will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store current student information
+        let currentStudent = { id: null, name: null, section: null };
+        let assessmentData = {
+        prelim: { quiz1: null, quiz2: null, quiz3: null, exam: null },
+        midterm: { quiz1: null, quiz2: null, quiz3: null, exam: null },
+        final: { quiz1: null, quiz2: null, quiz3: null, exam: null }
+        };
+        
+        function openTab(event, tabName) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            const tabButtons = document.getElementsByClassName("tab-button");
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+        const quizCount = {
+            'prelim': 1,
+            'midterm': 1,
+            'final': 1
+        };
+        
+        // Function to add the next quiz in sequence
+        function addNextQuiz(term) {
+            // Increment the quiz count for this term
+            quizCount[term]++;
+            
+            // Show the next quiz (if available)
+            if (quizCount[term] <= 3) {
+                // Get the row for this quiz number
+                const quizRow = document.getElementById(`${term}-quiz${quizCount[term]}-row`);
+                if (quizRow) {
+                    quizRow.classList.remove('hidden-quiz');
+                }
+                
+                // Update button text or disable if we've reached the maximum
+                const addButton = document.getElementById(`${term}-add-quiz`);
+                if (addButton) {
+                    if (quizCount[term] === 3) {
+                        addButton.disabled = true;
+                    } else {
+                        addButton.textContent = "Add Quiz";
+                    }
+                }
+            }
+        }
+        
+        // Function to open tab content
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            
+            const tabButtons = document.getElementsByClassName("tab-button");
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        function loadStudentInfo() {
+            const dropdown = document.getElementById('student-dropdown');
+            if (dropdown.value) {
+                const [id, name, section] = dropdown.value.split('|');
+                document.getElementById('student-id').textContent = id;
+                document.getElementById('student-name').textContent = name;
+                document.getElementById('year-section').textContent = section;
+                currentStudent.id = id;
+                currentStudent.name = name;
+                currentStudent.section = section;
+                loadExistingGrades(id);
+            } else {
+                document.getElementById('student-id').textContent = '-';
+                document.getElementById('student-name').textContent = '-';
+                document.getElementById('year-section').textContent = '-';
+                currentStudent = { id: null, name: null, section: null };
+            }
+        }
+
+        function loadExistingGrades(studentId) {
+            resetGradeFields(); // Reset all fields visually first
+        
+            // Reset assessment data
+            assessmentData = {
+                prelim: { quiz1: null, quiz2: null, quiz3: null, exam: null },
+                midterm: { quiz1: null, quiz2: null, quiz3: null, exam: null },
+                final: { quiz1: null, quiz2: null, quiz3: null, exam: null }
+            };
+        
+            fetch(`/get-grades/${studentId}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Process Prelim data
+                    if (data.prelim) {
+                        // Prelim Quiz1
+                        if (data.prelim.quiz1) {
+                            const score = data.prelim.quiz1.score || 0;
+                            const total = data.prelim.quiz1.total || 0;
+                            const equivalent = data.prelim.quiz1.equivalent || 0;
+        
+                            document.getElementById('prelim-quiz1').value = score;
+                            document.getElementById('prelim-quiz1-total').value = total;
+                            document.getElementById('prelim-quiz1-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('prelim-quiz1-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.prelim.quiz1 = equivalent;
+                        }
+        
+                        // Prelim Quiz2
+                        if (data.prelim.quiz2) {
+                            const score = data.prelim.quiz2.score || 0;
+                            const total = data.prelim.quiz2.total || 0;
+                            const equivalent = data.prelim.quiz2.equivalent || 0;
+        
+                            document.getElementById('prelim-quiz2').value = score;
+                            document.getElementById('prelim-quiz2-total').value = total;
+                            document.getElementById('prelim-quiz2-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('prelim-quiz2-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.prelim.quiz2 = equivalent;
+                        }
+        
+                        // Prelim Quiz3
+                        if (data.prelim.quiz3) {
+                            const score = data.prelim.quiz3.score || 0;
+                            const total = data.prelim.quiz3.total || 0;
+                            const equivalent = data.prelim.quiz3.equivalent || 0;
+        
+                            document.getElementById('prelim-quiz3').value = score;
+                            document.getElementById('prelim-quiz3-total').value = total;
+                            document.getElementById('prelim-quiz3-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('prelim-quiz3-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.prelim.quiz3 = equivalent;
+                        }
+        
+                        // Prelim Exam
+                        if (data.prelim.exam) {
+                            const score = data.prelim.exam.score || 0;
+                            const total = data.prelim.exam.total || 0;
+                            const equivalent = data.prelim.exam.equivalent || 0;
+        
+                            document.getElementById('prelim-exam').value = score;
+                            document.getElementById('prelim-exam-total').value = total;
+                            document.getElementById('prelim-exam-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('prelim-exam-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.prelim.exam = equivalent;
+                        }
+        
+                        // Prelim Grade
+                        if (data.prelim.grade !== null && data.prelim.grade !== undefined) {
+                            document.getElementById('prelim-grade').textContent = data.prelim.grade.toFixed(2);
+                        }
+                    }
+        
+                    // Process Midterm data
+                    if (data.midterm) {
+                        // Midterm Quiz1
+                        if (data.midterm.quiz1) {
+                            const score = data.midterm.quiz1.score || 0;
+                            const total = data.midterm.quiz1.total || 0;
+                            const equivalent = data.midterm.quiz1.equivalent || 0;
+        
+                            document.getElementById('midterm-quiz1').value = score;
+                            document.getElementById('midterm-quiz1-total').value = total;
+                            document.getElementById('midterm-quiz1-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('midterm-quiz1-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.midterm.quiz1 = equivalent;
+                        }
+        
+                        // Midterm Quiz2
+                        if (data.midterm.quiz2) {
+                            const score = data.midterm.quiz2.score || 0;
+                            const total = data.midterm.quiz2.total || 0;
+                            const equivalent = data.midterm.quiz2.equivalent || 0;
+        
+                            document.getElementById('midterm-quiz2').value = score;
+                            document.getElementById('midterm-quiz2-total').value = total;
+                            document.getElementById('midterm-quiz2-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('midterm-quiz2-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.midterm.quiz2 = equivalent;
+                        }
+        
+                        // Midterm Quiz3
+                        if (data.midterm.quiz3) {
+                            const score = data.midterm.quiz3.score || 0;
+                            const total = data.midterm.quiz3.total || 0;
+                            const equivalent = data.midterm.quiz3.equivalent || 0;
+        
+                            document.getElementById('midterm-quiz3').value = score;
+                            document.getElementById('midterm-quiz3-total').value = total;
+                            document.getElementById('midterm-quiz3-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('midterm-quiz3-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.midterm.quiz3 = equivalent;
+                        }
+        
+                        // Midterm Exam
+                        if (data.midterm.exam) {
+                            const score = data.midterm.exam.score || 0;
+                            const total = data.midterm.exam.total || 0;
+                            const equivalent = data.midterm.exam.equivalent || 0;
+        
+                            document.getElementById('midterm-exam').value = score;
+                            document.getElementById('midterm-exam-total').value = total;
+                            document.getElementById('midterm-exam-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('midterm-exam-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.midterm.exam = equivalent;
+                        }
+        
+                        // Midterm Grade
+                        if (data.midterm.grade !== null && data.midterm.grade !== undefined) {
+                            document.getElementById('midterm-grade').textContent = data.midterm.grade.toFixed(2);
+                        }
+                    }
+        
+                    // Process Final data
+                    if (data.final) {
+                        // Final Quiz1
+                        if (data.final.quiz1) {
+                            const score = data.final.quiz1.score || 0;
+                            const total = data.final.quiz1.total || 0;
+                            const equivalent = data.final.quiz1.equivalent || 0;
+        
+                            document.getElementById('final-quiz1').value = score;
+                            document.getElementById('final-quiz1-total').value = total;
+                            document.getElementById('final-quiz1-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('final-quiz1-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.final.quiz1 = equivalent;
+                        }
+        
+                        // Final Quiz2
+                        if (data.final.quiz2) {
+                            const score = data.final.quiz2.score || 0;
+                            const total = data.final.quiz2.total || 0;
+                            const equivalent = data.final.quiz2.equivalent || 0;
+        
+                            document.getElementById('final-quiz2').value = score;
+                            document.getElementById('final-quiz2-total').value = total;
+                            document.getElementById('final-quiz2-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('final-quiz2-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.final.quiz2 = equivalent;
+                        }
+        
+                        // Final Quiz3
+                        if (data.final.quiz3) {
+                            const score = data.final.quiz3.score || 0;
+                            const total = data.final.quiz3.total || 0;
+                            const equivalent = data.final.quiz3.equivalent || 0;
+        
+                            document.getElementById('final-quiz3').value = score;
+                            document.getElementById('final-quiz3-total').value = total;
+                            document.getElementById('final-quiz3-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('final-quiz3-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.final.quiz3 = equivalent;
+                        }
+        
+                        // Final Exam
+                        if (data.final.exam) {
+                            const score = data.final.exam.score || 0;
+                            const total = data.final.exam.total || 0;
+                            const equivalent = data.final.exam.equivalent || 0;
+        
+                            document.getElementById('final-exam').value = score;
+                            document.getElementById('final-exam-total').value = total;
+                            document.getElementById('final-exam-equivalent').textContent = equivalent.toFixed(2);
+                            document.getElementById('final-exam-remarks').textContent = equivalent <= 3.0 ? 'Passed' : 'Failed';
+        
+                            assessmentData.final.exam = equivalent;
+                        }
+        
+                        // Final Grade
+                        if (data.final.grade !== null && data.final.grade !== undefined) {
+                            document.getElementById('final-grade').textContent = data.final.grade.toFixed(2);
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading grades:', error);
+                });
+        }
+        
+        function updateField(term, assessment, value) {
+            const inputId = `${term}-${assessment}`;
+            const input = document.getElementById(inputId);
+            if (input) input.value = value;
+            updateEquivalentAndRemarks(term, assessment, value);
+        }
+        function calculateAllGrades() {
+            // Check if student is selected
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+            
+            calculateOverallPrelim();
+            calculateOverallMidterm();
+            calculateOverallFinal();
+            
+            // Provide feedback to the user
+            alert('All grades calculated successfully!');
+        }
+        
+        
+        function addAllToRecords() {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+            
+            // First ensure all grades are calculated
+            calculateOverallPrelim();
+            calculateOverallMidterm();
+            calculateOverallFinal();
+            
+            // Get the calculated grades
+            const prelimGradeText = document.getElementById('prelim-grade').textContent;
+            const midtermGradeText = document.getElementById('midterm-grade').textContent;
+            const finalGradeText = document.getElementById('final-grade').textContent;
+            
+            // Convert to numbers if valid, otherwise use null
+            const prelimGrade = prelimGradeText !== '-' && !isNaN(prelimGradeText) ? parseFloat(prelimGradeText) : null;
+            const midtermGrade = midtermGradeText !== '-' && !isNaN(midtermGradeText) ? parseFloat(midtermGradeText) : null;
+            const finalGrade = finalGradeText !== '-' && !isNaN(finalGradeText) ? parseFloat(finalGradeText) : null;
+            
+            if (!prelimGrade && !midtermGrade && !finalGrade) {
+                alert('No grades available to add to records!');
+                return;
+            }
+            
+            // Calculate equivalent grade and remarks based on available data
+            const { equivalent, remarks } = calculateEquivalentAndRemarks();
+            
+            // Only include available grades in the data
+            const gradeData = {
+                student_id: currentStudent.id
+            };
+            
+            if (prelimGrade !== null) gradeData.prelim_grade = prelimGrade;
+            if (midtermGrade !== null) gradeData.midterm_grade = midtermGrade;
+            if (finalGrade !== null) gradeData.final_grade = finalGrade;
+            
+            // Only include equivalent grade and remarks if they were calculated
+            if (equivalent !== null) {
+                gradeData.equivalent_grade = equivalent;
+                gradeData.remarks = remarks;
+            }
+            
+            fetch('/add-to-grade-records', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Grades added to records successfully!');
+                    loadGradeRecords().then(() => {
+                        scrollToStudentRecord(currentStudent.id);
+                    });
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to add grades'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error adding grades to records');
+            });
+        }
+        
+        function calculateEquivalentGrade(score, totalScore) {
+            if (totalScore <= 0) return 5.0; // prevent division by zero
+            
+            const percentage = (score / totalScore) * 100;
+            
+            // More precise grade conversion
+            if (percentage >= 96.5) return 1.0;
+            if (percentage >= 93.5) return 1.25;
+            if (percentage >= 90.5) return 1.5;
+            if (percentage >= 87.5) return 1.75;
+            if (percentage >= 84.5) return 2.0;
+            if (percentage >= 81.5) return 2.25;
+            if (percentage >= 78.5) return 2.5;
+            if (percentage >= 75.5) return 2.75;
+            if (percentage >= 72.5) return 3.0;
+            if (percentage >= 69.5) return 3.5;
+            if (percentage >= 66.5) return 4.0;
+            if (percentage >= 60.0) return 4.5;
+            return 5.0; // Below 60%
+        }
+
+        function updateEquivalentAndRemarks(term, assessment, score) {
+            const scoreInput = document.getElementById(`${term}-${assessment}`);
+            const totalInput = document.getElementById(`${term}-${assessment}-total`);
+            
+            if (!scoreInput || !totalInput) return;
+            
+            const score_num = parseFloat(scoreInput.value) || 0;
+            const total_num = parseFloat(totalInput.value) || 0;
+            
+            if (total_num <= 0) {
+                document.getElementById(`${term}-${assessment}-equivalent`).textContent = '-';
+                document.getElementById(`${term}-${assessment}-remarks`).textContent = '-';
+                return;
+            }
+            
+            const equivalentGrade = calculateEquivalentGrade(score_num, total_num);
+            const equivalent = document.getElementById(`${term}-${assessment}-equivalent`);
+            const remarks = document.getElementById(`${term}-${assessment}-remarks`);
+            
+            if (equivalent && remarks) {
+                equivalent.textContent = equivalentGrade.toFixed(2);
+                remarks.textContent = equivalentGrade <= 3.0 ? 'Passed' : 'Failed';
+                
+                // Update the assessment data
+                if (!assessmentData[term]) assessmentData[term] = {};
+                assessmentData[term][assessment] = equivalentGrade;
+            }
+        }
+
+        function resetGradeFields() {
+            const terms = ['prelim', 'midterm', 'final'];
+            const assessments = ['quiz1', 'quiz2', 'quiz3', 'exam'];
+            terms.forEach(term => {
+                assessments.forEach(assessment => {
+                    const inputId = `${term}-${assessment}`;
+                    const input = document.getElementById(inputId);
+                    if (input) input.value = '';
+                    const totalInput = document.getElementById(`${term}-${assessment}-total`);
+                    if (totalInput) totalInput.value = '';
+                    const equivalent = document.getElementById(`${term}-${assessment}-equivalent`);
+                    if (equivalent) equivalent.textContent = '-';
+                    const remarks = document.getElementById(`${term}-${assessment}-remarks`);
+                    if (remarks) remarks.textContent = '-';
+                });
+                const gradeField = document.getElementById(`${term}-grade`);
+                if (gradeField) gradeField.textContent = '-';
+            });
+        }
+
+        function saveGrade(term, assessment) {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+        
+            const scoreInput = document.getElementById(`${term}-${assessment}`);
+            const totalInput = document.getElementById(`${term}-${assessment}-total`);
+        
+            if (!scoreInput || !totalInput) return;
+        
+            const score = parseFloat(scoreInput.value) || 0;
+            const totalScore = parseFloat(totalInput.value) || 0;
+        
+            if (totalScore <= 0) {
+                alert('Total score must be greater than 0!');
+                return;
+            }
+        
+            const gradeData = {
+                student_id: currentStudent.id,
+                term: term,
+                assessment: assessment,
+                score: score,
+                total_score: totalScore
+            };
+        
+            fetch('/save-grade', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update UI
+                    document.getElementById(`${term}-${assessment}-equivalent`).textContent = data.equivalent.toFixed(2);
+                    document.getElementById(`${term}-${assessment}-remarks`).textContent = data.remarks;
+                    
+                    // Calculate overall grade
+                    if (term === 'prelim') calculateOverallPrelim();
+                    else if (term === 'midterm') calculateOverallMidterm();
+                    else if (term === 'final') calculateOverallFinal();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to save grade'));
+                }
+            })
+        }
+        
+        function addRecordButton() {
+            // Add a button after the Calculate Overall Prelim Grade button
+            const calculatePrelimRow = document.querySelector('#prelimTab .term-total');
+            if (calculatePrelimRow) {
+                const addRecordRow = document.createElement('tr');
+                addRecordRow.className = 'term-total';
+                addRecordRow.innerHTML = `
+                    <td><strong>Add to Grade Records</strong></td>
+                    <td colspan="5"><button id="add-prelim-record" onclick="addPrelimToRecords()">Add to Grade Records</button></td>
+                `;
+                calculatePrelimRow.parentNode.insertBefore(addRecordRow, calculatePrelimRow.nextSibling.nextSibling);
+            }
+            
+            // Add similar buttons for midterm and final tabs
+            const calculateMidtermRow = document.querySelector('#midtermTab .term-total');
+            if (calculateMidtermRow) {
+                const addRecordRow = document.createElement('tr');
+                addRecordRow.className = 'term-total';
+                addRecordRow.innerHTML = `
+                    <td><strong>Add to Grade Records</strong></td>
+                    <td colspan="5"><button id="add-midterm-record" onclick="addMidtermToRecords()">Add to Grade Records</button></td>
+                `;
+                calculateMidtermRow.parentNode.insertBefore(addRecordRow, calculateMidtermRow.nextSibling.nextSibling);
+            }
+            
+            const calculateFinalRow = document.querySelector('#finalTab .term-total');
+            if (calculateFinalRow) {
+                const addRecordRow = document.createElement('tr');
+                addRecordRow.className = 'term-total';
+                addRecordRow.innerHTML = `
+                    <td><strong>Add to Grade Records</strong></td>
+                    <td colspan="5"><button id="add-final-record" onclick="addFinalToRecords()">Add to Grade Records</button></td>
+                `;
+                calculateFinalRow.parentNode.insertBefore(addRecordRow, calculateFinalRow.nextSibling.nextSibling);
+            }
+        }
+        function addPrelimToRecords() {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+            
+            const prelimGradeText = document.getElementById('prelim-grade').textContent;
+            if (prelimGradeText === '-' || isNaN(prelimGradeText) || prelimGradeText === '') {
+                alert('Please calculate the prelim grade first!');
+                return;
+            }
+            
+            const prelimGrade = parseFloat(prelimGradeText);
+            
+            // Only include prelim grade in the data
+            const gradeData = {
+                student_id: currentStudent.id,
+                prelim_grade: prelimGrade
+            };
+            
+            fetch('/add-to-grade-records', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Prelim grade saved successfully!');
+                    loadGradeRecords().then(() => {
+                        scrollToStudentRecord(currentStudent.id);
+                    });
+                } else {
+                    alert('Error saving grade: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while saving grade.');
+            });
+        }
+        
+        // Function to add midterm grade to records
+        function addMidtermToRecords() {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+            
+            const midtermGradeText = document.getElementById('midterm-grade').textContent;
+            if (midtermGradeText === '-' || isNaN(midtermGradeText) || midtermGradeText === '') {
+                alert('Please calculate the midterm grade first!');
+                return;
+            }
+            
+            const midtermGrade = parseFloat(midtermGradeText);
+            
+            // Only include midterm grade in the data
+            const gradeData = {
+                student_id: currentStudent.id,
+                student_name: currentStudent.name,
+                midterm_grade: midtermGrade
+            };
+            
+            fetch('/add-to-grade-records', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Midterm grade added to grade records successfully!');
+                    loadGradeRecords().then(() => {
+                        scrollToStudentRecord(currentStudent.id);
+                    });
+                } else {
+                    alert('Error adding grade to records: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while adding grade to records.');
+            });
+        }
+        
+        // Function to add final grade to records
+        function addFinalToRecords() {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+            
+            const finalGradeText = document.getElementById('final-grade').textContent;
+            if (finalGradeText === '-' || isNaN(finalGradeText) || finalGradeText === '') {
+                alert('Please calculate the final grade first!');
+                return;
+            }
+            
+            const finalGrade = parseFloat(finalGradeText);
+            
+            // Only include final grade in the data
+            const gradeData = {
+                student_id: currentStudent.id,
+                student_name: currentStudent.name,
+                final_grade: finalGrade
+            };
+            
+            fetch('/add-to-grade-records', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Finals grade added to grade records successfully!');
+                    loadGradeRecords().then(() => {
+                        scrollToStudentRecord(currentStudent.id);
+                    });
+                } else {
+                    alert('Error adding grade to records: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while adding grade to records.');
+            });
+        }
+        
+        function scrollToStudentRecord(studentId) {
+            const row = document.getElementById('student-row-' + studentId);
+            if (row) {
+                // Scroll to row
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                // Highlight the row temporarily
+                row.classList.add('highlighted-row');
+                setTimeout(() => {
+                    row.classList.remove('highlighted-row');
+                }, 3000); // Remove highlight after 3 seconds
+            }
+        }
+
+        function editGrade(term, assessment) {
+            alert('Edit functionality not implemented yet for ' + term + ' ' + assessment);
+        }
+        
+        function deleteGrade(term, assessment) {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to delete the ${term} ${assessment} grade?`)) {
+                return; // User cancelled the deletion
+            }
+            
+            const gradeData = {
+                student_id: currentStudent.id,
+                term: term,
+                assessment: assessment
+            };
+        
+            fetch('/delete-grade', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Server responded with an error status: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Clear the input fields
+                    const inputId = `${term}-${assessment}`;
+                    document.getElementById(inputId).value = '';
+                    document.getElementById(`${term}-${assessment}-total`).value = '';
+                    
+                    // Clear equivalent grade and remarks
+                    document.getElementById(`${term}-${assessment}-equivalent`).textContent = '-';
+                    document.getElementById(`${term}-${assessment}-remarks`).textContent = '-';
+                    
+                    // Remove from local data structure
+                    if (assessmentData[term]) {
+                        assessmentData[term][assessment] = null;
+                    }
+                    
+                    alert('Grade deleted successfully.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting grade: ' + error.message);
+            });
+        }
+
+        function calculateOverallPrelim() {
+            let totalWeight = 0;
+            let weightedSum = 0;
+            
+            // Quizzes (60% total weight, 20% each)
+            const quizWeights = { quiz1: 0.2, quiz2: 0.2, quiz3: 0.2 };
+            for (const [quiz, weight] of Object.entries(quizWeights)) {
+                // Get the equivalent grade from the UI since assessmentData might not be properly updated
+                const gradeElement = document.getElementById(`prelim-${quiz}-equivalent`);
+                if (gradeElement && gradeElement.textContent !== '-') {
+                    const grade = parseFloat(gradeElement.textContent);
+                    if (!isNaN(grade)) {
+                        weightedSum += grade * weight;
+                        totalWeight += weight;
+                    }
+                }
+            }
+            
+            // Exam (40% weight)
+            const examElement = document.getElementById('prelim-exam-equivalent');
+            if (examElement && examElement.textContent !== '-') {
+                const examGrade = parseFloat(examElement.textContent);
+                if (!isNaN(examGrade)) {
+                    weightedSum += examGrade * 0.4;
+                    totalWeight += 0.4;
+                }
+            }
+            
+            // Calculate final grade (adjust weights if not all components are present)
+            let finalGrade = 5.0; // Default to 5.0 if no data
+            
+            if (totalWeight > 0) {
+                // Scale the weighted sum according to available components
+                finalGrade = weightedSum / totalWeight;
+            }
+            
+            document.getElementById('prelim-grade').textContent = finalGrade.toFixed(2);
+            
+            // Only save if there's actual data
+            if (totalWeight > 0) {
+                saveOverallPrelimGrade(finalGrade);
+            }
+            
+            return finalGrade;
+        }
+
+        function saveOverallPrelimGrade(overallGrade) {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+        
+            const gradeData = {
+                student_id: currentStudent.id,
+                prelim_grade: overallGrade
+            };
+        
+            fetch('/save-overall-prelim-grade', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadGradeRecords();
+                } else {
+                    alert('Error saving overall prelim grade: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while saving overall prelim grade.');
+            });
+        }
+
+        function calculateOverallMidterm() {
+            let totalWeight = 0;
+            let weightedSum = 0;
+            
+            // Quizzes (60% total weight, 20% each)
+            const quizWeights = { quiz1: 0.2, quiz2: 0.2, quiz3: 0.2 };
+            for (const [quiz, weight] of Object.entries(quizWeights)) {
+                // Get the equivalent grade from the UI
+                const gradeElement = document.getElementById(`midterm-${quiz}-equivalent`);
+                if (gradeElement && gradeElement.textContent !== '-') {
+                    const grade = parseFloat(gradeElement.textContent);
+                    if (!isNaN(grade)) {
+                        weightedSum += grade * weight;
+                        totalWeight += weight;
+                    }
+                }
+            }
+            
+            // Exam (40% weight)
+            const examElement = document.getElementById('midterm-exam-equivalent');
+            if (examElement && examElement.textContent !== '-') {
+                const examGrade = parseFloat(examElement.textContent);
+                if (!isNaN(examGrade)) {
+                    weightedSum += examGrade * 0.4;
+                    totalWeight += 0.4;
+                }
+            }
+            
+            // Calculate final grade (adjust weights if not all components are present)
+            let finalGrade = 5.0; // Default to 5.0 if no data
+            
+            if (totalWeight > 0) {
+                // Scale the weighted sum according to available components
+                finalGrade = weightedSum / totalWeight;
+            }
+            
+            document.getElementById('midterm-grade').textContent = finalGrade.toFixed(2);
+            
+            // Only save if there's actual data
+            if (totalWeight > 0) {
+                saveOverallMidtermGrade(finalGrade);
+            }
+            
+            return finalGrade;
+        }
+
+        function saveOverallMidtermGrade(overallGrade) {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+        
+            const gradeData = {
+                student_id: currentStudent.id,
+                midterm_grade: overallGrade
+            };
+        
+            fetch('/save-overall-midterm-grade', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadGradeRecords();
+                } else {
+                    alert('Error saving overall midterm grade: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while saving overall midterm grade.');
+            });
+        }
+
+        function calculateOverallFinal() {
+            let totalWeight = 0;
+            let weightedSum = 0;
+            
+            // Quizzes (60% total weight, 20% each)
+            const quizWeights = { quiz1: 0.2, quiz2: 0.2, quiz3: 0.2 };
+            for (const [quiz, weight] of Object.entries(quizWeights)) {
+                // Get the equivalent grade from the UI
+                const gradeElement = document.getElementById(`final-${quiz}-equivalent`);
+                if (gradeElement && gradeElement.textContent !== '-') {
+                    const grade = parseFloat(gradeElement.textContent);
+                    if (!isNaN(grade)) {
+                        weightedSum += grade * weight;
+                        totalWeight += weight;
+                    }
+                }
+            }
+            
+            // Exam (40% weight)
+            const examElement = document.getElementById('final-exam-equivalent');
+            if (examElement && examElement.textContent !== '-') {
+                const examGrade = parseFloat(examElement.textContent);
+                if (!isNaN(examGrade)) {
+                    weightedSum += examGrade * 0.4;
+                    totalWeight += 0.4;
+                }
+            }
+            
+            // Calculate final grade (adjust weights if not all components are present)
+            let finalGrade = 5.0; // Default to 5.0 if no data
+            
+            if (totalWeight > 0) {
+                // Scale the weighted sum according to available components
+                finalGrade = weightedSum / totalWeight;
+            }
+            
+            document.getElementById('final-grade').textContent = finalGrade.toFixed(2);
+            
+            // Only save if there's actual data
+            if (totalWeight > 0) {
+                saveOverallFinalGrade(finalGrade);
+            }
+            
+            return finalGrade;
+        }
+        
+
+        function saveOverallFinalGrade(overallGrade) {
+            if (!currentStudent.id) {
+                alert('Please select a student first!');
+                return;
+            }
+        
+            const gradeData = {
+                student_id: currentStudent.id,
+                final_grade: overallGrade
+            };
+        
+            fetch('/save-overall-final-grade', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(gradeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadGradeRecords();
+                } else {
+                    alert('Error saving overall final grade: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while saving overall final grade.');
+            });
+        }
+        function calculateEquivalentAndRemarks() {
+            const prelimGradeText = document.getElementById('prelim-grade').textContent;
+            const midtermGradeText = document.getElementById('midterm-grade').textContent;
+            const finalGradeText = document.getElementById('final-grade').textContent;
+            
+            // Count how many term grades are available
+            let availableGrades = 0;
+            let totalWeight = 0;
+            let weightedSum = 0;
+            
+            // Add prelim grade if available (30% weight)
+            if (prelimGradeText !== '-' && !isNaN(prelimGradeText)) {
+                const prelimGrade = parseFloat(prelimGradeText);
+                weightedSum += prelimGrade * 0.3;
+                totalWeight += 0.3;
+                availableGrades++;
+            }
+            
+            // Add midterm grade if available (30% weight)
+            if (midtermGradeText !== '-' && !isNaN(midtermGradeText)) {
+                const midtermGrade = parseFloat(midtermGradeText);
+                weightedSum += midtermGrade * 0.3;
+                totalWeight += 0.3;
+                availableGrades++;
+            }
+            
+            // Add final grade if available (40% weight)
+            if (finalGradeText !== '-' && !isNaN(finalGradeText)) {
+                const finalGrade = parseFloat(finalGradeText);
+                weightedSum += finalGrade * 0.4;
+                totalWeight += 0.4;
+                availableGrades++;
+            }
+            
+            // Only calculate equivalent grade if at least one term grade is available
+            if (availableGrades === 0 || totalWeight === 0) {
+                return { equivalent: null, remarks: null };
+            }
+            
+            // Calculate equivalent grade by adjusting for available weights
+            const equivalentGrade = weightedSum / totalWeight;
+            
+            // Determine remarks
+            let remarks = '';
+            if (equivalentGrade <= 3.0) {
+                remarks = 'Passed';
+            } else if (equivalentGrade <= 4.5) {
+                remarks = 'Conditional';
+            } else {
+                remarks = 'Failed';
+            }
+            
+            return { equivalent: equivalentGrade.toFixed(2), remarks: remarks };
+        }
+        
+        
+        function loadGradeRecords() {
+            return new Promise((resolve, reject) => {
+                fetch('/get-all-grades')
+                    .then(response => response.json())
+                    .then(data => {
+                        const tableBody = document.getElementById('gradeRecordsBody');
+                        tableBody.innerHTML = '';
+                        
+                        if (data.length === 0) {
+                            const emptyRow = document.createElement('tr');
+                            emptyRow.innerHTML = '<td colspan="7">No grade records found</td>';
+                            tableBody.appendChild(emptyRow);
+                            resolve();
+                            return;
+                        }
+                        
+                        data.forEach(record => {
+                            const row = document.createElement('tr');
+                            row.id = 'student-row-' + record.student_no;
+                            
+                            // Format the grades as floats with 2 decimal places if they exist
+                            const prelim = record.prelim !== null ? parseFloat(record.prelim).toFixed(2) : '-';
+                            const midterm = record.midterm !== null ? parseFloat(record.midterm).toFixed(2) : '-';
+                            const final = record.final !== null ? parseFloat(record.final).toFixed(2) : '-';
+                            
+                            // Calculate equivalent grade if it's not already in the record
+                            let equivalent = '-';
+                            let remarks = '-';
+                            
+                            // If the record already has an equivalent_grade, use it
+                            if (record.equivalent_grade !== null) {
+                                equivalent = parseFloat(record.equivalent_grade).toFixed(2);
+                                remarks = record.remarks || '-';
+                            } 
+                            // Otherwise calculate it on the fly if we have at least one term grade
+                            else if (record.prelim !== null || record.midterm !== null || record.final !== null) {
+                                // Create a temporary object to calculate
+                                let tempWeightedSum = 0;
+                                let tempTotalWeight = 0;
+                                
+                                if (record.prelim !== null) {
+                                    tempWeightedSum += parseFloat(record.prelim) * 0.3;
+                                    tempTotalWeight += 0.3;
+                                }
+                                
+                                if (record.midterm !== null) {
+                                    tempWeightedSum += parseFloat(record.midterm) * 0.3;
+                                    tempTotalWeight += 0.3;
+                                }
+                                
+                                if (record.final !== null) {
+                                    tempWeightedSum += parseFloat(record.final) * 0.4;
+                                    tempTotalWeight += 0.4;
+                                }
+                                
+                                if (tempTotalWeight > 0) {
+                                    const equivGrade = tempWeightedSum / tempTotalWeight;
+                                    equivalent = equivGrade.toFixed(2);
+                                    
+                                    if (equivGrade <= 3.0) {
+                                        remarks = 'Passed';
+                                    } else if (equivGrade <= 4.5) {
+                                        remarks = 'Conditional';
+                                    } else {
+                                        remarks = 'Failed';
+                                    }
+                                }
+                            }
+                            
+                            row.innerHTML = `
+                                <td>${record.student_no}</td>
+                                <td>${record.student_name}</td>
+                                <td>${prelim}</td>
+                                <td>${midterm}</td>
+                                <td>${final}</td>
+                                <td>${equivalent}</td>
+                                <td>${remarks}</td>
+                            `;
+                            tableBody.appendChild(row);
+                        });
+                        resolve();
+                    })
+                    .catch(error => {
+                        console.error('Error loading grade records:', error);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Fix the action buttons to ensure they call the correct functions
+        function addActionButtons() {
+            // Remove existing calculate rows if they exist
+            document.querySelectorAll('.term-total').forEach(row => row.remove());
+            
+            // Create container for buttons
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'grade-action-buttons';
+            buttonContainer.style.marginTop = '20px';
+            buttonContainer.style.display = 'flex';
+            buttonContainer.style.gap = '10px';
+            
+            // Add Calculate Overall Grade button
+            const calculateBtn = document.createElement('button');
+            calculateBtn.textContent = 'Calculate Overall Grade';
+            calculateBtn.onclick = function() {
+                calculateAllGrades(); // Call the fixed function
+            };
+            
+            // Add Add Grade Records button
+            const addRecordsBtn = document.createElement('button');
+            addRecordsBtn.textContent = 'Add Grade Records';
+            addRecordsBtn.onclick = function() {
+                if (confirm('Add all grades to permanent records?')) {
+                    addAllToRecords();
+                }
+            };
+            
+            buttonContainer.appendChild(calculateBtn);
+            buttonContainer.appendChild(addRecordsBtn);
+            
+            // Add container after the tabs content
+            const tabsContainer = document.querySelector('.tabs-content');
+            if (tabsContainer) {
+                tabsContainer.appendChild(buttonContainer);
+            } else {
+                // Fallback - add to the end of the body
+                document.body.appendChild(buttonContainer);
+            }
+        }
+
+        function deleteStudentRecord(studentId) {
+            if (!confirm('Are you sure you want to delete this student record?')) {
+                return;
+            }
+            
+            fetch('/delete-student-grade', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ student_id: studentId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Student record deleted successfully!');
+                    loadGradeRecords();
+                } else {
+                    alert('Error deleting student record.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting student record.');
+            });
+        }
+        
+        function searchGradeRecords() {
+            const searchTerm = document.getElementById('searchStudentId').value.toLowerCase();
+            const rows = document.getElementById('gradeRecordsBody').getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                const studentId = rows[i].getElementsByTagName('td')[0].textContent.toLowerCase();
+                const studentName = rows[i].getElementsByTagName('td')[1].textContent.toLowerCase();
+                if (studentId.includes(searchTerm) || studentName.includes(searchTerm)) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+        // Make sure to call this function when the page loads
+        document.addEventListener('DOMContentLoaded', addExportButtons);
+
+        function openSubmissionsModal() {
+            document.getElementById('submissionsModal').style.display = 'block';
+            loadSubmissions();
+        }
+
+        function closeSubmissionsModal() {
+            document.getElementById('submissionsModal').style.display = 'none';
+        }
+
+        function loadSubmissions() {
+            fetch('/get-submissions')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('submissionsTableBody');
+                    tableBody.innerHTML = '';
+                    data.forEach(submission => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${submission.student_id}</td>
+                            <td>${submission.student_name}</td>
+                            <td>${submission.assessment_title}</td>
+                            <td>${submission.assessment_type}</td>
+                            <td>${submission.score !== null ? submission.score : 'Not Graded'}</td>
+                            <td>${new Date(submission.submission_date).toLocaleDateString()}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading submissions:', error);
+                });
+        }
+
+            // Make sure we have a proper event listener for the input changes
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize tabs
+            const prelimTab = document.getElementById('prelimTab');
+            if (prelimTab) {
+                prelimTab.classList.add('active');
+            }
+            
+            // Add event listeners for score and total inputs
+            const allInputs = document.querySelectorAll('input[type="number"]');
+            allInputs.forEach(input => {
+                input.addEventListener('change', function() { // Use 'change' instead of 'input' for better performance
+                    const inputId = this.id;
+                    let term, assessment;
+                    
+                    // Extract term and assessment from ID
+                    if (inputId.includes('-total')) {
+                        // This is a total input field
+                        [term, assessment] = inputId.replace('-total', '').split('-');
+                    } else {
+                        // This is a score input field
+                        [term, assessment] = inputId.split('-');
+                    }
+                    
+                    if (term && assessment) {
+                        updateEquivalentAndRemarks(term, assessment);
+                    }
+                });
+            });
+            
+            // Add the action buttons
+            addActionButtons();
+            
+            // Load grade records initially
+            loadGradeRecords();
+        });
+    </script>
+</body>
+</html>
+
